@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`/j-flow-check` ignored the `[FINISH]` gate** and read the last line of `gate-context.md` for `--all`, which is a detail line under the block format, not the status.
 - **The `quality` agent described a six-stage QA with no lint step and Playwright through `npx playwright test`,** while `/j-flow-qa` runs seven stages and Playwright through `pnpm e2e`. The agent now runs the stages and commands the skill hands it, and the skill uses `pnpm e2e` everywhere.
 - **The Storybook visual-smoke stage ran `pnpm storybook --ci`,** which starts the dev server. It now runs `build-storybook`, which builds and exits.
+- **The unit-test stage ran `pnpm test --passWithNoTests`,** which turbo rejects (`unexpected argument '--passWithNoTests'`), so the stage failed before running a single test. It now runs `pnpm test`.
 - **Stale facts in agent and template text:** Storybook 8 (the scaffold installs 10), an `npm ci` / Node 20 CI example (the scaffold generates pnpm 11 and Node 24; the `devops` agent now extends the generated workflow), a recommendation for `@storybook/addon-interactions` (which the scaffold forbids because it no longer exists as a package in v10), and `pnpm/action-setup@v4` next to an example that uses `@v6`.
 
 ### Changed

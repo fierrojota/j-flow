@@ -62,7 +62,7 @@ Any `error`-level ESLint finding or Dart analyzer error is a stage failure. Warn
 
 **Stage 2 — Unit tests:**
 ```bash
-pnpm test --passWithNoTests   # or jest / vitest depending on project
+pnpm test   # turbo runs each package's own test script
 flutter test
 ```
 
