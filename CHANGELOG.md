@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **`/j-flow-reopen` threw away the blocks it removed.** The gate reference and the `gate-log.md` template promise that reopening discards gate state, not the record that it existed, but the skill only truncated `gate-context.md`. It now appends every removed block to `gate-log.md`, keeps the gate you reopen at (the cascade table and the skill description said the opposite of each other), and sets `current_phase` to the first cleared gate, so it matches the command it offers next. A static guard now fails if the skill stops naming `gate-log.md`.
+- **Eight skill steps still said "Append to `gate-context.md`"** while the gate reference says there is exactly one block per gate. Following the literal text on a re-approval left two blocks for the same gate. Every gate write now points at the advance procedure. The `quality` and `reviewer` agents no longer write the `[QA]` and `[REVIEW]` blocks themselves (the skill does, and `reviewer` used a different format).
+- **Smoke-check results were written to `gate-context.md` before the `[BUILD]` block existed.** They now go into the `[BUILD]` block, as a `→ smoke check:` line.
+- **`/j-flow-check` ignored the `[FINISH]` gate** and read the last line of `gate-context.md` for `--all`, which is a detail line under the block format, not the status.
+- **The `quality` agent described a six-stage QA with no lint step and Playwright through `npx playwright test`,** while `/j-flow-qa` runs seven stages and Playwright through `pnpm e2e`. The agent now runs the stages and commands the skill hands it, and the skill uses `pnpm e2e` everywhere.
+- **The Storybook visual-smoke stage ran `pnpm storybook --ci`,** which starts the dev server. It now runs `build-storybook`, which builds and exits.
+- **Stale facts in agent and template text:** Storybook 8 (the scaffold installs 10), an `npm ci` / Node 20 CI example (the scaffold generates pnpm 11 and Node 24; the `devops` agent now extends the generated workflow), a recommendation for `@storybook/addon-interactions` (which the scaffold forbids because it no longer exists as a package in v10), and `pnpm/action-setup@v4` next to an example that uses `@v6`.
+
+### Changed
+- Removed plan numbers and incident narratives from skill instructions (`pre-016`, `post-016`, `plan 036`, "this step used to be missing").
+
 ## [2.5.1] - 2026-08-25
 
 ### Fixed
