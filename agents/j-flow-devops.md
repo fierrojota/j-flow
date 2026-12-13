@@ -37,31 +37,9 @@ Before changing any infrastructure config, read in order:
 
 **Environment**: `.env.example` with all required vars documented. Never commit `.env.*` with real values.
 
-## CI Pipeline Pattern
+## CI pipeline
 
-```yaml
-# .github/workflows/ci.yml
-name: CI
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: mongo:7
-        ports: ['27017:27017']
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '20' }
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run type-check
-      - run: npm test
-      - run: npm run test:e2e
-        env:
-          MONGODB_URI: mongodb://localhost:27017/test
-```
+Extend the workflow the scaffold generated (`.github/workflows/ci.yml`). Keep its package manager, Node version and action pins, and add jobs or steps next to the ones already there.
 
 ## Rules
 

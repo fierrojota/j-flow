@@ -165,7 +165,7 @@ git commit -m "docs({slug}): feature README, changelog entry, agent memory, syst
 
 Follow `references/gate-core.md` §"Advancing a gate" for the **finish** phase — **all three stores**, not just `meta.md`:
 
-1. **`gate-context.md`** — write the `[FINISH] completed {date}` block, in gate order (it is the last one). Summarize what this run produced: the feature README, the CHANGELOG entry, and how the branch was integrated (Step 5). This step used to be missing: the step was named after `meta.md` and a real run wrote the other two stores and silently skipped this block, because the block's name was declared nowhere. It is enumerated in `gate-core.md` now.
+1. **`gate-context.md`** — write the `[FINISH] completed {date}` block, in gate order (it is the last one). Summarize what this run produced: the feature README, the CHANGELOG entry, and how the branch was integrated (Step 5).
 2. **`meta.md`** — `finish_status: completed`, `finish_completed_at`, `current_phase: done`.
 3. **`.specs/README.md`** — the backlog symbol, recomputed in Step 5.
 

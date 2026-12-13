@@ -1,6 +1,6 @@
 # Storybook — {Project Name}
 
-Storybook 8 catalog for the React design system in `packages/ui`.
+Storybook catalog for the React design system in `packages/ui`.
 
 ## Run
 

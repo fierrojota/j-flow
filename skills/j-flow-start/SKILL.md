@@ -12,7 +12,7 @@ Initialize a new feature branch and spec folder.
 Before initializing a feature, read:
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-core.md` — for the initial `gate-context.md` format and meta.md field names
-2. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/meta.md` — the meta.md template (already used in the existing flow)
+2. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/meta.md` — the meta.md template
 3. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/gate-context.md` — the gate-context.md seed
 4. `.specs/README.md` — the backlog, to verify the slug exists and isn't already started
 

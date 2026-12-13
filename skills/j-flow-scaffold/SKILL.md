@@ -182,7 +182,7 @@ All file writes and the Step 9 approval commit happen on this branch.
 **Profile gate (from Step 1's `scaffold_profile`):**
 - **`minimal-workspace` / `full`** — run this step in full (the TypeScript workspace shell below).
 - **`flutter-only`** — SKIP the entire TS shell. Emit only: a Flutter-appropriate `.gitignore` (the `**/.dart_tool/`, `**/build/`, `**/.flutter-plugins*` patterns below — drop the `node_modules/`/`.turbo/`/`dist/` TS lines) and the `ci.yml` with the **`flutter` job only** (omit the `test` job — there is no pnpm/TS to lint or test). No `pnpm-workspace.yaml`, `turbo.json`, root `package.json`/`tsconfig.json`/`.npmrc`, no `docker-compose.yml`, no `packages/*`. Ensure `apps/` exists (`mkdir -p apps`) before Step 4's `flutter create`.
-- **`bare-single-package`** — the workspace shell is replaced by a single-package `package.json` with `bin`; see the `cli` layer (plan 036).
+- **`bare-single-package`** — the workspace shell is replaced by a single-package `package.json` with `bin`; see the `cli` layer.
 
 Write these files at the project root (workspace profiles):
 
@@ -440,7 +440,7 @@ jobs:
 
 CI notes:
 - **Growth (print-and-merge, no automated YAML surgery):** `ci.yml` is one file with interleaved `has_*`-conditional jobs the user may have hand-edited. On a first scaffold, write it. On a growth re-run where a newly-added layer needs a CI change (e.g. adding `mobile` needs the `flutter` job; adding `api` needs the `mongodb` service; adding `e2e` needs the Playwright install step), do NOT rewrite the file — **print the exact job/step block to add and ask the user to merge it** into their `ci.yml`. This keeps hand-edited workflows safe.
-- `pnpm/action-setup@v4` reads the version from `packageManager` in `package.json` — do NOT add a `version:` key, it conflicts.
+- `pnpm/action-setup` reads the version from `packageManager` in `package.json` — do NOT add a `version:` key, it conflicts.
 - `hashFiles()` is invalid in a job-level `if` (only works in step contexts) — since the flutter job is only written to the file at all when `has_mobile`, no runtime conditional is needed.
 - `playwright install --with-deps chromium` must run in CI before `pnpm test`; the local binary installed during scaffold is not committed. Omit this step (and the `mongodb` service block) from the generated YAML when the corresponding layer is absent — don't leave a no-op step in.
 - `flutter-version: "3.41.x"` matches Dart `^3.11.5` from pubspec. Update this when bumping Flutter in the project.

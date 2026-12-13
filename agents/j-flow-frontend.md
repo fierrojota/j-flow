@@ -38,7 +38,7 @@ Never hardcode colors, fonts, or spacing — always use tokens defined in DESIGN
 - **Forms**: react-hook-form + zod validation
 - **Styling**: read `PRODUCT.md` `**Styling:**` field — `tailwind` (utility classes, `@tailwindcss/vite`, arbitrary-value classes like `bg-[var(--color-bg)]` for DESIGN.md tokens) or `plain-css` (hand-written CSS with `var(--color-*)` custom properties). Check `packages/ui` for existing design tokens either way.
 - **Testing**: Vitest + React Testing Library
-- **Storybook**: v8 with controls and a11y addon
+- **Storybook**: the version pinned in `packages/ui/package.json`, with controls and the a11y addon
 
 ## ui Layer Responsibilities
 

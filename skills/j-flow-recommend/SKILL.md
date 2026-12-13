@@ -65,7 +65,6 @@ Lists complementary plugins, skills, and tools for the j-flow workflow.
 ▸ Recommended Storybook addons
   · @storybook/addon-a11y         — accessibility audits in stories
   · @storybook/addon-themes       — light/dark mode switcher
-  · @storybook/addon-interactions — interaction testing
 ```
 
 ### Step 3: Show useful tools
