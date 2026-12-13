@@ -33,6 +33,7 @@ Dispatch the **j-flow-quality** agent with:
 - Full contents of `.specs/{slug}/review-guide.md`
 - Contents of each present file in `.specs/{slug}/review/` (api.md, web.md, mobile.md, admin.md, e2e.md)
 - Template `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/qa-report.md` for the output structure
+- The applicable stages and their commands, from "Stages the agent runs" below
 - Instruction: "Run all applicable QA stages in order, per the layer-scoping below. Stop on first stage failure and document exact output. Generate qa-report.md following the template: substitute test counts and status per stage, mark skipped stages as N/A with the skip reason, include exact failure output for any red stage. For the manual checklist (stage 7), use the per-layer review docs if present (see Stage 7 instructions below)."
 
 ### Determine applicable stages
@@ -78,18 +79,18 @@ flutter drive --target=integration_test/app_test.dart
 
 **Stage 5 — Playwright E2E:**
 ```bash
-npx playwright test
+pnpm e2e
 ```
-Requires the target reachable at `baseURL`. When a local web app exists (`has_web`), `playwright.config.ts`'s `webServer` block boots it automatically (plus whatever it depends on — docker compose + backend). When `!has_web`, the harness has no `webServer`: ensure `BASE_URL` points at a running target (staging/deployed URL) before this stage — e.g. `BASE_URL=https://staging.example.com npx playwright test`.
+Requires the target reachable at `baseURL`. When a local web app exists (`has_web`), `playwright.config.ts`'s `webServer` block boots it automatically (plus whatever it depends on — docker compose + backend). When `!has_web`, the harness has no `webServer`: ensure `BASE_URL` points at a running target (staging/deployed URL) before this stage — e.g. `BASE_URL=https://staging.example.com pnpm e2e`.
 
 **Stage 6 — Visual smoke:**
-Storybook: `pnpm storybook --ci` (or equivalent) — verify it builds without errors.
+Storybook: `pnpm --filter @{project}/ui build-storybook` — verify it builds without errors.
 Widgetbook: `flutter run -d chrome --headless` from widgetbook directory — verify it launches.
 
 **Stage 7 — Manual checklist:**
 Check whether `.specs/{slug}/review/` exists.
 
-If `review/` exists (post-016 feature):
+If `review/` exists:
   Run layer files in this order: api.md → web.md → mobile.md → admin.md → e2e.md
   For each present file:
     Present the layer's Checklist table to the user. Record PASS or FAIL for each row in qa-report.md.
@@ -98,7 +99,7 @@ If `review/` exists (post-016 feature):
   `review/e2e.md` runs last, after all individual layer files pass.
   A layer file is skipped if absent (no tasks for that layer, or infra-only).
 
-If `review/` absent (pre-016 feature):
+If `review/` is absent:
   Fall back: present each item from `review-guide.md` → Manual Test Steps to the user. Record PASS or FAIL.
 
 ## Gate Decision
@@ -106,7 +107,7 @@ If `review/` absent (pre-016 feature):
 ### If all applicable stages pass (green):
 
 1. Write `.specs/{slug}/qa-report.md` with green status
-2. Append to `.specs/{slug}/gate-context.md`:
+2. Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
    ```
    [QA] green {today's date}
      → {N} tests passing, checklist {N}/{N}
@@ -128,7 +129,7 @@ If `review/` absent (pre-016 feature):
 ### If any stage fails (red):
 
 1. Write `.specs/{slug}/qa-report.md` with red status and exact failure output
-2. Append to `.specs/{slug}/gate-context.md`:
+2. Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
    ```
    [QA] red {today's date}
      → BLOCKED: {stage name} failed — see qa-report.md
