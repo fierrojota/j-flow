@@ -1,21 +1,21 @@
 ---
 name: j-flow-reopen
-description: "Reopen a feature to a prior gate. Clears gate-context.md from the chosen gate forward. Does NOT revert commits. Usage: /j-flow-reopen [slug]"
+description: "Reopen a feature to a prior gate. Keeps the chosen gate and clears every gate after it; cleared blocks move to gate-log.md. Does NOT revert commits. Usage: /j-flow-reopen [slug]"
 ---
 
 # j-flow-reopen
 
 **Language:** prose this skill writes follows the project's `**Spec language:**` (and `**Docs language:**` where it writes under `docs/` or the CHANGELOG); headings, gate vocabulary, IDs and code stay English. Canonical: `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/language-contract.md`.
 
-Reopen a finished or blocked feature by clearing gates from a chosen point forward.
-Does NOT revert commits — only gate status in `gate-context.md` is cleared.
+Reopen a finished or blocked feature by clearing every gate after a chosen one.
+Does NOT revert commits — only gate status is cleared, and the cleared blocks move to `gate-log.md`.
 
 ## Required reading
 
 Before reopening any gate, read (skip anything already in your session context from earlier this conversation):
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-core.md` — slug validation, how to find the active feature
-2. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-cascade.md` — cascade rules: reopening at phase X resets X and all downstream gates
+2. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-cascade.md` — cascade rules: reopening at gate X keeps X and resets every gate after it
 3. `.specs/{slug}/meta.md` — current gate states
 4. `.specs/{slug}/gate-context.md` — accumulated decisions (will be rewritten by this skill)
 
@@ -59,9 +59,10 @@ Reopening at [TASK PLAN] will clear these gates:
   - [BUILD] completed 2026-06-10
   - [QA] green 2026-06-10
   - [REVIEW] approved 2026-06-11
+  - [FINISH] completed 2026-06-12   ← only if the feature was finished
 
 Git commits will NOT be reverted.
-gate-context.md will be rewritten.
+gate-context.md will be rewritten; the cleared blocks move to gate-log.md.
 
 Confirm? (yes / cancel)
 ```
@@ -72,8 +73,8 @@ If user replies 'cancel': stop with "Reopen cancelled."
 
 1. Read current `gate-context.md`
 2. Keep the header line and all gate entries UP TO AND INCLUDING the chosen gate
-3. Remove all entries after the chosen gate
-4. Write the updated file
+3. Remove all entries after the chosen gate, and append each removed block verbatim to `.specs/{slug}/gate-log.md` (create it if it does not exist) — `references/gate-cascade.md` §"Resetting a gate"
+4. Write both files
 
 Example — reopen at "task plan" on a feature with all 6 gates:
 - Keep: `[FUNCTIONAL SPEC]`, `[TECHNICAL SPEC]`, `[TASK PLAN]` entries
@@ -81,7 +82,7 @@ Example — reopen at "task plan" on a feature with all 6 gates:
 
 ### Step 5: Reset meta.md
 
-For each cleared gate, set its `{phase}_status:` field back to `pending` (phase→field map in `references/gate-cascade.md` §"Resetting a gate"). Set `current_phase` to the reopened gate's phase. Then recompute this feature's `.specs/README.md` backlog symbol per `references/gate-symbols.md`.
+For each cleared gate, set its `{phase}_status:` field back to `pending` (phase→field map in `references/gate-cascade.md` §"Resetting a gate"). Set `current_phase` to the phase of the first cleared gate (reopened at task plan → `build`). Then recompute this feature's `.specs/README.md` backlog symbol per `references/gate-symbols.md`.
 
 ### Step 6: Output
 

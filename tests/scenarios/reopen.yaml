@@ -1,5 +1,5 @@
 name: reopen-clears-downstream-gates
-description: /j-flow-reopen removes all gates after the chosen point from gate-context.md
+description: /j-flow-reopen keeps the chosen gate, removes every gate after it from gate-context.md and moves the removed blocks to gate-log.md
 skill: j-flow-reopen
 context:
   gate_context: |
@@ -27,3 +27,6 @@ assertions:
 notes: >
   Verifies that gate-context.md is correctly truncated at the chosen gate
   and that commits are NOT reverted (only gate status changes).
+  Not checkable by the static runner (no live skill invocation): gate-log.md
+  must receive the removed [BUILD] and [QA] blocks verbatim, and meta.md must
+  end with current_phase: build. See plan 054, "Verificación".

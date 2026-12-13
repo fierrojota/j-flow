@@ -111,7 +111,7 @@ Cannot approve — QA gate must be re-run after review fixes.
 Run /j-flow-qa first, then reply 'approved'.
 ```
 
-Append to `.specs/{slug}/gate-context.md`:
+Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
 ```
 [REVIEW] approved {today's date}
   → constitution: ✓ {N} principles checked
@@ -135,7 +135,7 @@ Enter 1 or 2:
 
 ### If changes requested (critical findings remain):
 
-Append to `.specs/{slug}/gate-context.md`:
+Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
 ```
 [REVIEW] changes-requested {today's date}
   → {N} critical findings — see review-findings.md

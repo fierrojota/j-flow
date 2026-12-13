@@ -160,7 +160,7 @@ If the user requests changes, make them and show the updated draft again.
 
 When the user replies 'approved' (or equivalent confirmation):
 1. Write `.specs/{slug}/functional-spec.md`
-2. Append to `.specs/{slug}/gate-context.md`:
+2. Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
    ```
    [FUNCTIONAL SPEC] approved {today's date}
      → key decisions: {1-line summary of main scope decisions}
@@ -210,7 +210,7 @@ If the user requests changes, apply them to the draft and show again.
 
 When approved:
 1. Write `.specs/{slug}/technical-spec.md`
-2. Append to `.specs/{slug}/gate-context.md`:
+2. Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
    ```
    [TECHNICAL SPEC] approved {today's date}
      → architecture: {1-line summary of main architecture decisions}

@@ -81,7 +81,7 @@ b. Identify the review file for each touched layer:
    - mobile layer → `.specs/{slug}/review/mobile.md`
    - infra layer → no review file; no manual check for this layer
 
-   If a file does not exist (feature pre-016), fall back to extracting the relevant AC
+   If a file does not exist, fall back to extracting the relevant AC
    steps from `review-guide.md` for that layer.
 
 c. Check `.specs/{slug}/meta.md` for `fast_track: true`. Print one combined checklist covering every touched layer — the `Reply:` block's default option differs by mode:
@@ -101,7 +101,7 @@ Services needed:
 Reply:
   ok          → commit all layers and continue
   fix: <desc> → fix the issue first, then re-show this checklist
-  skip        → commit without testing (not recommended — logged in gate-context)   ← default: press Enter, if fast_track: true
+  skip        → commit without testing (not recommended — logged in the [BUILD] block)   ← default: press Enter, if fast_track: true
 ──────────────────────────────────────────────────────────────────────
 ```
 
@@ -113,7 +113,7 @@ f. If `fix: <desc>`:
    - Identify which file(s) the issue affects, and from those files which layer owns it
    - Dispatch that layer's domain agent with: the specific issue description, affected files, relevant technical-spec.md section, agent memory
    - After fix, re-show the **full combined checklist** (return to step c) — not just the fixed layer's slice
-g. If `skip` (explicit, or the fast-track empty-reply default): proceed to Commit Stage, treating every unconfirmed layer's ACs as skipped. Log fast-track's empty-reply skip distinctly from an explicit skip: `⚠ smoke check {layer} {date} — skipped (fast-track default)` vs. the existing `⚠ smoke check {layer} {date} — skipped by user`.
+g. If `skip` (explicit, or the fast-track empty-reply default): proceed to Commit Stage, treating every unconfirmed layer's ACs as skipped. Record fast-track's empty-reply skip distinctly from an explicit skip: `skipped (fast-track default)` vs. `skipped by user`.
 
 ### Commit Stage
 
@@ -129,27 +129,18 @@ Tasks: {task-id-1}, {task-id-2}
 ACs: {ac-id-1}, {ac-id-2}"
 ```
 
-3. If this layer's ACs were confirmed (`ok` path): update `.specs/{slug}/review/{layer-file}.md` — in its `## Checklist` table, flip the row(s) for `{ac-id-1}, {ac-id-2}` from `[ ]` to `[x]`. If the file does not exist (pre-016 feature), skip this update. Then append to `.specs/{slug}/gate-context.md`:
-   ```
-     ✓ smoke check {layer} {today's date} — ACs confirmed: {ac-id-1}, {ac-id-2}
-   ```
-4. If this layer's ACs were skipped (`skip` path): append to `.specs/{slug}/gate-context.md` — distinguish an explicit skip from the fast-track empty-reply default (see "Combined Smoke-Check Gate" step c/g):
-   ```
-     ⚠ smoke check {layer} {today's date} — skipped by user
-   ```
-   or, for the fast-track default:
-   ```
-     ⚠ smoke check {layer} {today's date} — skipped (fast-track default)
-   ```
+3. If this layer's ACs were confirmed (`ok` path): update `.specs/{slug}/review/{layer-file}.md` — in its `## Checklist` table, flip the row(s) for `{ac-id-1}, {ac-id-2}` from `[ ]` to `[x]`. If the file does not exist, skip this update. Record the result for this layer (`ACs confirmed: {ac-id-1}, {ac-id-2}`); it goes into the `[BUILD]` block (see "After All Layers").
+4. If this layer's ACs were skipped (`skip` path): record the result for this layer as `skipped by user`, or `skipped (fast-track default)` for the fast-track empty-reply default (see "Combined Smoke-Check Gate" step c/g). It goes into the `[BUILD]` block (see "After All Layers").
 
 ### After All Layers
 
-Append to `.specs/{slug}/gate-context.md`:
+Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
 ```
 [BUILD] completed {today's date}
   → layers: data ✓ service ✓ api ✓ ui ✓ mobile ✓ infra ✓
+  → smoke check: api ✓ ACs {ac-id-1}, {ac-id-2} · ui ⚠ skipped by user · mobile ⚠ skipped (fast-track default)
 ```
-(Only include layers that had tasks.)
+(Only include layers that had tasks. The `smoke check` line lists each of those layers with the result recorded in the Commit Stage.)
 
 Advance the **build** gate per `references/gate-core.md` §"Advancing a gate" — sets the meta.md fields and recomputes the `.specs/README.md` backlog symbol.
 

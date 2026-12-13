@@ -345,6 +345,11 @@ check('templates/gate-log.md is the append-only one', () => {
   assert(/append-only/i.test(content), 'gate-log.md template must state it is append-only');
 });
 
+check('j-flow-reopen preserves removed blocks in gate-log.md', () => {
+  const content = fs.readFileSync(path.join(ROOT, 'skills/j-flow-reopen/SKILL.md'), 'utf8');
+  assert(content.includes('gate-log.md'), 'reopen must append the blocks it removes to gate-log.md, not discard them');
+});
+
 check('j-flow-finish reads gate-log.md and tolerates its absence', () => {
   const content = fs.readFileSync(path.join(ROOT, 'skills/j-flow-finish/SKILL.md'), 'utf8');
   assert(content.includes('gate-log.md'), 'j-flow-finish must read gate-log.md');
@@ -357,7 +362,9 @@ check('j-flow-finish reads gate-log.md and tolerates its absence', () => {
 //   j-flow-scaffold — emits a gate-context.md header that points at gate-log.md for
 //                     the project it generates. That is file content it writes, not
 //                     a file it reads.
-const GATE_LOG_ALLOWED = ['j-flow-finish', 'j-flow-scaffold', 'j-flow-shared'];
+//   j-flow-reopen   — moves the blocks it removes from gate-context.md into
+//                     gate-log.md. It writes the log; it never reads it.
+const GATE_LOG_ALLOWED = ['j-flow-finish', 'j-flow-scaffold', 'j-flow-shared', 'j-flow-reopen'];
 
 check('no skill other than j-flow-finish reads gate-log.md', () => {
   const offenders = fs.readdirSync(path.join(ROOT, 'skills'))

@@ -125,7 +125,7 @@ When approved:
 1. Write `.specs/{slug}/tasks.json`
 2. Write `.specs/{slug}/review-guide.md`
 3. Write per-layer review docs: create `.specs/{slug}/review/` and write each generated layer file (api.md, web.md, mobile.md, admin.md, e2e.md as applicable)
-4. Append to `.specs/{slug}/gate-context.md`:
+4. Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
    ```
    [TASK PLAN] approved {today's date}
      → {N} tasks across {N} layers, {N} ACs covered

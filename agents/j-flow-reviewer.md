@@ -72,5 +72,4 @@ approved | changes-requested
 - Only flag things that are actually wrong — no style preferences
 - Every finding includes file:line and a specific fix
 - If QA gate is not green, refuse to review: "QA gate not green. Run /j-flow-qa first."
-- After user resolves findings, append to gate-context.md:
-  `[REVIEW] approved YYYY-MM-DD\n  → N findings resolved`
+- Return your verdict to /j-flow-review. The skill writes the [REVIEW] block.

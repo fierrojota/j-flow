@@ -53,6 +53,7 @@ For each gate type, scan gate-context.md for lines starting with `[GATE NAME]`:
 - `[BUILD]` → build gate
 - `[QA]` → QA gate
 - `[REVIEW]` → review gate
+- `[FINISH]` → finish gate
 
 Extract the status word after the gate name (approved / green / completed / red / stale / changes-requested).
 
@@ -99,7 +100,7 @@ Gate icons:
 
 List all directories in `.specs/` excluding `.agents/`. For each feature:
 - Read `meta.md` for branch
-- Read last line of `gate-context.md` for current gate and status
+- Read the last `[GATE NAME]` block header in `gate-context.md` for current gate and status
 
 Output:
 ```

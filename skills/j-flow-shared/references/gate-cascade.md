@@ -6,24 +6,23 @@ don't re-read it.
 
 ## Cascade rules for /j-flow-reopen
 
-Reopening at phase X resets X and all downstream gates back to `pending`. Commits are NOT reverted.
+Reopening at gate X keeps X as approved and resets every gate after it to `pending`. Commits are NOT reverted.
 
-| Reopen at | Resets |
-|-----------|--------|
-| functional | functional + technical + tasks + build + qa + review + finish |
-| technical | technical + tasks + build + qa + review + finish |
-| tasks | tasks + build + qa + review + finish |
-| build | build + qa + review + finish |
-| qa | qa + review + finish |
-| review | review + finish |
-| finish | finish |
+| Reopen at | Keeps | Resets |
+|-----------|-------|--------|
+| functional | functional | technical + tasks + build + qa + review + finish |
+| technical | functional + technical | tasks + build + qa + review + finish |
+| tasks | functional → tasks | build + qa + review + finish |
+| build | functional → build | qa + review + finish |
+| qa | functional → qa | review + finish |
+| review | functional → review | finish |
 
 ## Resetting a gate (reopen / update)
 
 When a gate is cleared (`/j-flow-reopen`) or invalidated (`/j-flow-update`), update ALL THREE stores for each affected gate, in this order:
 
 1. **gate-context.md** — reopen: remove the gate's block (blocks are in canonical gate order and there is exactly one per gate, so this is a truncation after the last kept gate) and **append each removed block verbatim to `gate-log.md`** — reopening discards gate state, not the record that it existed. update: append ` [stale]` to the gate's status line; the block stays in `gate-context.md` (it is still the current block for that gate — see `gate-core.md` §"gate-context.md format" for why stale and superseded are different things).
-2. **meta.md** — set the gate's `{phase}_status:` field: reopen → `pending`; update → `stale`. On reopen, also set `current_phase` to the earliest reopened phase.
+2. **meta.md** — set the gate's `{phase}_status:` field: reopen → `pending`; update → `stale`. On reopen, also set `current_phase` to the earliest reset phase.
 3. **.specs/README.md** — recompute the feature's backlog symbol from the updated meta.md per `gate-symbols.md` §"Backlog symbols".
 
 Phase → meta field: functional→`functional_status`, technical→`technical_status`, task plan→`tasks_status`, build→`build_status`, qa→`qa_status`, review→`review_status`, finish→`finish_status`. Downstream sets are in "Cascade rules" above.
