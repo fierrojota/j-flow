@@ -1,6 +1,6 @@
 ---
 name: j-flow-finish
-description: "Generate feature README, update CHANGELOG [Unreleased], consolidate agent memory patterns, and integrate the feature branch (PR in team mode, local merge in solo). Usage: /j-flow-finish"
+description: "Generate feature README, update CHANGELOG [Unreleased], consolidate repo conventions, and integrate the feature branch (PR in team mode, local merge in solo). Usage: /j-flow-finish"
 ---
 
 # j-flow-finish
@@ -19,7 +19,7 @@ Before finishing, read:
 4. `.specs/{slug}/functional-spec.md` — AC table for the README
 5. `.specs/{slug}/tasks.json` — files changed list
 6. `CHANGELOG.md` — current [Unreleased] section
-7. `.specs/.agents/*.md` — agent memory files to update with new learnings
+7. `.specs/.conventions/*.md` — convention files to update with new learnings
 8. `.specs/_system/` — system behavior files for the domains this feature touches (read to confirm no regression; not required to exist yet)
 9. Template: `templates/feature-readme.md` — README format
 10. Template: `templates/system-domain.md` — system domain file format
@@ -110,12 +110,14 @@ Append the feature's changes under it:
 Only include sections (Added/Fixed/Changed) that are non-empty.
 Show the diff to the user before writing.
 
-### Step 3: Consolidate agent memory
+### Step 3: Consolidate conventions
 
-For each agent that participated in this feature (based on which layers were built):
-- Read `.specs/.agents/{agent}.md`
+For each convention file whose layer was built in this feature (`api.md` for `data`/`service`/`api`, `web.md` for `ui`, `mobile.md`, `cli.md`, `infra.md`), plus `architecture.md` and `testing.md`:
+- Read `.specs/.conventions/{file}`
 - Identify non-obvious patterns or decisions made in this feature
 - Append them to the "Learned Patterns" section with date and slug
+
+`review.md` is not touched here: only `/j-flow-review` updates it.
 
 Only add genuinely useful context for future features. Never add obvious things.
 
@@ -156,9 +158,9 @@ If the user skips: print `System spec update skipped.` and continue.
 ### Step 4: Commit finish artifacts
 
 ```bash
-git add .specs/{slug}/README.md CHANGELOG.md .specs/.agents/ .specs/_system/ \
+git add .specs/{slug}/README.md CHANGELOG.md .specs/.conventions/ .specs/_system/ \
         docs/architecture/{slug}.md docs/features/{slug}.md docs/features/README.md
-git commit -m "docs({slug}): feature README, changelog entry, agent memory, system spec, architecture and feature docs"
+git commit -m "docs({slug}): feature README, changelog entry, conventions, system spec, architecture and feature docs"
 ```
 
 ### Step 4b: Advance the finish gate
@@ -215,7 +217,7 @@ Print:
 Feature '{slug}' finished ✓
   README: .specs/{slug}/README.md
   CHANGELOG: updated [Unreleased]
-  Agent memory: updated
+  Conventions: updated
   Architecture doc: docs/architecture/{slug}.md
   Feature doc: docs/features/{slug}.md
   Feature catalog: docs/features/README.md

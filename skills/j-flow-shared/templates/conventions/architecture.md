@@ -1,4 +1,4 @@
-# j-flow-architect — Agent Memory
+# Architecture conventions
 
 > Repo-specific patterns learned while working on this project. Updated by `/j-flow-finish`.
 

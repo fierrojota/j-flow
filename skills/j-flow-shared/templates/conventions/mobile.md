@@ -1,4 +1,4 @@
-# j-flow-mobile — Agent Memory
+# Mobile conventions
 
 **Project:** {project name}
 **Stack:** Flutter + Riverpod + GoRouter + Dio + Widgetbook

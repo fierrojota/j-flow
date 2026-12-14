@@ -1,7 +1,7 @@
 # Language Contract
 
 What gets written in the project's language and what never does. Canonical — skills
-and agents reference this file rather than restating any of it.
+reference this file rather than restating any of it.
 
 **The rule that resolves every case not listed below: if a skill looks for it, it is
 not translated. If a human reads it, it is.**
@@ -26,7 +26,7 @@ Never fail because the file is missing. Values are IETF language subtags (`en`, 
 
 ## Artifact → language
 
-**`Spec language`:** `.specs/{slug}/functional-spec.md` · `technical-spec.md` · `review-guide.md` · `qa-report.md` · `review-findings.md` · the feature's `README.md` · the decision prose in `gate-context.md` and `gate-log.md` · the *description* fields of `tasks.json` (never its keys) · `.specs/_system/*.md` · the Learned Patterns entries in `.specs/.agents/*.md` · the feature descriptions in `.specs/README.md` · `PRODUCT.md`, `DESIGN.md`, `CONSTITUTION.md` · **and the dialogues printed to the user**.
+**`Spec language`:** `.specs/{slug}/functional-spec.md` · `technical-spec.md` · `review-guide.md` · `qa-report.md` · `review-findings.md` · the feature's `README.md` · the decision prose in `gate-context.md` and `gate-log.md` · the *description* fields of `tasks.json` (never its keys) · `.specs/_system/*.md` · the Learned Patterns entries in `.specs/.conventions/*.md` · the feature descriptions in `.specs/README.md` · `PRODUCT.md`, `DESIGN.md`, `CONSTITUTION.md` · **and the dialogues printed to the user**.
 
 **`Docs language`:** `docs/features/*.md` · `docs/architecture/*.md` · `docs/features/README.md` · `CHANGELOG.md` · the root `README.md`.
 
@@ -63,6 +63,6 @@ The rest (`## Purpose`, `## Feature users`, `## Trigger`, `## Acceptance criteri
 
 ## What this contract does not cover
 
-Anything in layer 3 — see `code-style.md`. And the plugin's own files: skills, agents,
+Anything in layer 3 — see `code-style.md`. And the plugin's own files: skills,
 references and templates are written in English regardless of any project's config. The
 contract governs what a run *writes into a project*, not what the plugin *is*.

@@ -1,6 +1,6 @@
-# j-flow-reviewer — Agent Memory
+# Review conventions
 
-> Note: This file is updated by `/j-flow-review` only, NOT by `/j-flow-finish`.
+> Note: This file is updated by `/j-flow-review` only, NOT by `/j-flow-finish`. Only the reviewer with the app's context reads it.
 
 **Project:** {project name}
 **Initialized:** {date}

@@ -6,7 +6,6 @@
       {
         "id": "data-1",
         "title": "Create {Name} Mongoose schema and DTOs",
-        "agent": "j-flow-backend",
         "spec_refs": ["AC-1"],
         "files": [
           "apps/api/src/{module}/schemas/{name}.schema.ts",
@@ -21,7 +20,6 @@
       {
         "id": "service-1",
         "title": "Implement {Name}Service",
-        "agent": "j-flow-backend",
         "spec_refs": ["AC-1", "AC-2", "DD-1"],
         "files": [
           "apps/api/src/{module}/{name}.service.ts",
@@ -35,7 +33,6 @@
       {
         "id": "api-1",
         "title": "Create {Name}Controller + NestJS E2E spec",
-        "agent": "j-flow-backend",
         "spec_refs": ["AC-2"],
         "files": [
           "apps/api/src/{module}/{name}.controller.ts",
@@ -49,7 +46,6 @@
       {
         "id": "ui-1",
         "title": "Build {Name} components + Storybook stories",
-        "agent": "j-flow-frontend",
         "spec_refs": ["AC-3"],
         "files": [
           "packages/ui/src/{name}/{Name}.tsx",
@@ -64,7 +60,6 @@
       {
         "id": "mobile-1",
         "title": "Build {Name} screen + Widgetbook entry + integration_test",
-        "agent": "j-flow-mobile",
         "spec_refs": ["AC-3"],
         "files": [
           "apps/mobile/lib/screens/{name}_screen.dart",
@@ -79,7 +74,6 @@
       {
         "id": "infra-1",
         "title": "Infra deltas — {describe: env vars, Docker, CI}",
-        "agent": "j-flow-devops",
         "spec_refs": [],
         "files": [
           ".env.example",

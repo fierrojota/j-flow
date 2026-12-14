@@ -9,7 +9,7 @@ description: "Read-only inspector. Default shows feature status and gate progres
 Read-only inspection of j-flow state. Never writes, edits, or commits — the report is the whole deliverable. Three modes:
 
 - **default / `--all` / `{slug}`** — feature status and gate progress.
-- **`--repo`** — repo health diagnostics: drift between PRODUCT.md, agent memory, backlog, and feature folders.
+- **`--repo`** — repo health diagnostics: drift between PRODUCT.md, conventions, backlog, and feature folders.
 - **`--consistency`** — cross-consistency for the active feature: every AC has a task, every task maps to an AC, every AC has a test, no AC contradicts the system spec.
 
 ## Usage
@@ -28,7 +28,7 @@ Read-only inspection of j-flow state. Never writes, edits, or commits — the re
 Always read `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-core.md` (gate status interpretation) and `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-symbols.md` ("Backlog symbols") — skip either if already in your session context from earlier this conversation. Then, by mode:
 
 - **status**: `.specs/README.md`; `.specs/{slug}/meta.md` and `.specs/{slug}/gate-context.md` for the target feature.
-- **`--repo`**: `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/meta.md` (expected fields), `PRODUCT.md`, `DESIGN.md`, `.specs/README.md`, `.specs/.agents/*`.
+- **`--repo`**: `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/meta.md` (expected fields), `PRODUCT.md`, `DESIGN.md`, `.specs/README.md`, `.specs/.conventions/*`.
 - **`--consistency`**: `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/spec-markers.md` (clarification markers, AC format), `.specs/{slug}/functional-spec.md`, `technical-spec.md`, `tasks.json`, `.specs/_system/` (all files; skip if absent), `.specs/{slug}/gate-context.md`.
 
 ---
@@ -98,7 +98,7 @@ Gate icons:
 
 ### `--all` Flag
 
-List all directories in `.specs/` excluding `.agents/`. For each feature:
+List all directories in `.specs/` excluding `.conventions/`. For each feature:
 - Read `meta.md` for branch
 - Read the last `[GATE NAME]` block header in `gate-context.md` for current gate and status
 
@@ -112,7 +112,7 @@ Features (3):
 
 Column widths: auto-pad for alignment.
 
-If `.specs/` is empty or only contains `.agents/`:
+If `.specs/` is empty or only contains `.conventions/`:
 "No features found. Run /j-flow-start {slug} to begin."
 
 ---

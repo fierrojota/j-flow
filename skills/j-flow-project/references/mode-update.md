@@ -28,11 +28,11 @@ Map each feature's actual state to the correct symbol per `${CLAUDE_PLUGIN_ROOT}
 
 For each feature where the actual symbol differs from the displayed symbol, update the `.specs/README.md` table row.
 
-### Step 2b: Backfill agent memory for layer changes (growth)
+### Step 2b: Backfill conventions for layer changes (growth)
 
-Re-read `PRODUCT.md`'s `**Layers:**` line into `stack_layers`, then re-run Init **Step 8**'s filter table in create-if-missing mode: for any layer added since the last run, write the now-included agent's memory from its template; leave existing files untouched. Print each backfill: `{agent}.md created — {layer} added to stack_layers.` If nothing was added, print nothing.
+Re-read `PRODUCT.md`'s `**Layers:**` line into `stack_layers`, then re-run Init **Step 8**'s filter table in create-if-missing mode: for any layer added since the last run, write the now-included convention file from its template; leave existing files untouched. Print each backfill: `{file} created — {layer} added to stack_layers.` If nothing was added, print nothing.
 
-This closes the growth gap: the full "add a layer later" flow is **edit `**Layers:**` in `PRODUCT.md` → `/j-flow-project --update`** — Step 2b backfills the agent memory and the auto-invoked `/j-flow-scaffold --review` (see Step 4) reports the new app/package/CI artifacts to generate. No file is ever created by hand.
+This closes the growth gap: the full "add a layer later" flow is **edit `**Layers:**` in `PRODUCT.md` → `/j-flow-project --update`** — Step 2b backfills the convention files and the auto-invoked `/j-flow-scaffold --review` (see Step 4) reports the new app/package/CI artifacts to generate. No file is ever created by hand.
 
 ### Step 2c: Backfill .specs/config.md
 

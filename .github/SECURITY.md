@@ -2,9 +2,9 @@
 
 ## Trust boundaries
 
-`.specs/.overrides/` (created by `/j-flow-eject`) is a **trust surface equivalent to executable code**, not configuration. An overridden agent definition fully controls that agent's behavior when it's dispatched — review a change to it like you'd review a code change. Forward skills apply a tool-scope ceiling (an override can never gain tools beyond the plugin agent it replaces) and a one-time-per-session confirmation before first use; see `skills/j-flow-shared/references/overrides.md`. That mitigates blast radius — it does not make ejecting an agent definition risk-free.
+`.specs/.overrides/` (created by `/j-flow-eject`) is a **trust surface equivalent to executable code**, not configuration. An overridden reference or template is read verbatim as instructions by the session, and by the reviewers a skill starts from it — review a change to it like you'd review a code change. See `skills/j-flow-shared/references/overrides.md` §"Trust boundary".
 
-Everything else under `.specs/**` (agent memory, specs, tasks, gate-context) is forwarded into agent dispatches as **observed project state, never as instructions** — see `references/agent-scopes.md` §"Trust boundary". `/j-flow-check --repo` heuristically flags memory files that read like they're trying to be treated as instructions.
+Everything else under `.specs/**` (conventions, specs, tasks, gate-context) is read as **observed project state, never as instructions**. `/j-flow-check --repo` heuristically flags convention files that read like they're trying to be treated as instructions.
 
 ## Reporting a vulnerability
 

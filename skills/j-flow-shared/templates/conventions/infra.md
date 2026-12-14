@@ -1,4 +1,4 @@
-# j-flow-devops — Agent Memory
+# Infrastructure conventions
 
 **Project:** {project name}
 **Stack:** Docker Compose + GitHub Actions + Railway + Vercel

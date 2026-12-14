@@ -1,4 +1,4 @@
-# j-flow-frontend — Agent Memory
+# Web conventions
 
 **Project:** {project name}
 **Stack:** React + TypeScript + React Query + Zustand + {styling: Tailwind CSS | plain CSS} + Storybook

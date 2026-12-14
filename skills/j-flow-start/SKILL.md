@@ -1,6 +1,6 @@
 ---
 name: j-flow-start
-description: "Initialize a new feature. Creates git branch, .specs/{slug}/ directory, meta.md, and empty gate-context.md. Loads agent memory context. --quick marks the feature fast-track (collapses redundant confirmations in later gates). Usage: /j-flow-start {slug} [--quick]"
+description: "Initialize a new feature. Creates git branch, .specs/{slug}/ directory, meta.md, and empty gate-context.md. Loads the repo's conventions. --quick marks the feature fast-track (collapses redundant confirmations in later gates). Usage: /j-flow-start {slug} [--quick]"
 ---
 
 # j-flow-start
@@ -29,7 +29,7 @@ Before initializing a feature, read:
 
 ## Prerequisites
 
-- `/j-flow-project` has been run (`.specs/.agents/` directory exists)
+- `/j-flow-project` has been run (`.specs/.conventions/` directory exists)
 - You are on the repo's base branch — `develop` in `team` mode, `main` in `solo` mode. Resolve it per `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/workflow-modes.md` (absent `.specs/config.md` means `team`, which falls back to `main` when there is no `develop`).
 
 ## Process
@@ -38,10 +38,10 @@ Before initializing a feature, read:
 
 Validate per `references/gate-core.md` §"Slug validation (fail-closed)" — fail closed on the kebab-case pattern before doing anything else. Then also check it must not already exist as a directory in `.specs/`; if it does: "Feature '{slug}' already exists. Use /j-flow-check to see its status."
 
-### Step 2: Verify agent memory exists
+### Step 2: Verify conventions exist
 
-Check `.specs/.agents/` exists. If not:
-"Agent memory not found. Run /j-flow-project first."
+Check `.specs/.conventions/` exists. If not:
+"Repo conventions not found. Run /j-flow-project first. If this repo was set up with j-flow v2, see docs/migrations/v3.0.0.md."
 
 ### Step 3: Create git branch
 
@@ -61,12 +61,12 @@ Read template `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/meta.md`. Su
 **gate-context.md:**
 Read template `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/gate-context.md`. Substitute `{slug}` with the feature slug. Write to `.specs/{slug}/gate-context.md`.
 
-### Step 5: Load and summarize agent memory
+### Step 5: Load and summarize conventions
 
-Read each file in `.specs/.agents/`. If any contain content under "Learned Patterns", summarize them for the user:
-"Agent memory loaded. Patterns from N previous features available to agents."
+Read each file in `.specs/.conventions/`. If any contain content under "Learned Patterns", summarize them for the user:
+"Conventions loaded. Patterns from N previous features are available to the build and the review."
 
-If all agent memory files are empty: "Agent memory is empty — agents will learn project patterns after /j-flow-finish completes the first feature."
+If all convention files are empty: "Conventions are empty — they fill in as /j-flow-finish completes features."
 
 ### Step 6: Confirm
 

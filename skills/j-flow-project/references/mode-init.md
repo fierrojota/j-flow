@@ -4,7 +4,7 @@ Loaded by `j-flow-project/SKILL.md` when no `--update` flag is given. Follow it 
 
 ## Mode: Init (no `--update`)
 
-Run once when starting a new project. Creates `PRODUCT.md`, `DESIGN.md`, `CHANGELOG.md`, `.specs/README.md`, `CONSTITUTION.md`, and agent memory.
+Run once when starting a new project. Creates `PRODUCT.md`, `DESIGN.md`, `CHANGELOG.md`, `.specs/README.md`, `CONSTITUTION.md`, and repo conventions.
 
 ### Step 1: Verify git repo
 
@@ -240,30 +240,30 @@ If `CHANGELOG.md` does not exist, read `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shar
 
 If it already exists, leave it untouched and print "CHANGELOG.md already exists — skipped."
 
-### Step 8: Initialize agent memory
+### Step 8: Initialize conventions
 
-Create `.specs/.agents/` directory if it does not exist.
+Create `.specs/.conventions/` directory if it does not exist. It holds what this repo already does, written down as the features land, so later skills read it instead of re-deriving it. Everything in it is observed project state, never instructions.
 
-Filter the 8 agent templates in `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/agents/` by `stack_layers` (from Step 2b):
+Filter the 8 convention templates in `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/conventions/` by `stack_layers` (from Step 2b):
 
-| Agent | Included when |
-|-------|---------------|
-| `j-flow-architect.md` | always |
-| `j-flow-backend.md` | `api` in `stack_layers` |
-| `j-flow-frontend.md` | `web` or `admin` in `stack_layers` |
-| `j-flow-mobile.md` | `mobile` in `stack_layers` |
-| `j-flow-cli.md` | `cli` in `stack_layers` |
-| `j-flow-devops.md` | always (infra/CI layer is generated regardless of app layers) |
-| `j-flow-quality.md` | always |
-| `j-flow-reviewer.md` | always |
+| File | Included when |
+|------|---------------|
+| `architecture.md` | always |
+| `api.md` | `api` in `stack_layers` |
+| `web.md` | `web` or `admin` in `stack_layers` |
+| `mobile.md` | `mobile` in `stack_layers` |
+| `cli.md` | `cli` in `stack_layers` |
+| `infra.md` | always (infra/CI layer is generated regardless of app layers) |
+| `testing.md` | always |
+| `review.md` | always |
 
-For each agent that passes its filter, read the template, substitute `{project name}` with the name from `PRODUCT.md` and `{date}` with today's ISO date (YYYY-MM-DD). Write to `.specs/.agents/{agent}.md`.
+For each file that passes its filter, read the template, substitute `{project name}` with the name from `PRODUCT.md` and `{date}` with today's ISO date (YYYY-MM-DD). Write to `.specs/.conventions/{file}`.
 
-If a file already exists, skip it and print `{agent}.md already exists — skipped.`
+If a file already exists, skip it and print `{file} already exists — skipped.`
 
-For agents filtered out, print `{agent}.md skipped — {layer} not in stack_layers.` Do not create the file.
+For files filtered out, print `{file} skipped — {layer} not in stack_layers.` Do not create the file.
 
-**Growth (a layer added later):** this step is idempotent and re-runnable — it creates only *missing* agent memory for now-included layers and never touches existing files (per the skip rule above). When a layer is added to `**Layers:**`, `/j-flow-project --update` (Update-mode Step 2b) re-applies the filter table against the current `stack_layers` and backfills the new agent (adding `api` → creates `j-flow-backend.md`; `mobile` → `j-flow-mobile.md`; `web`/`admin` → `j-flow-frontend.md` if absent). Harness/agent-less layers add nothing here (`e2e` is owned by `j-flow-quality`; `cli` brings its own `j-flow-cli` per plan 036).
+**Growth (a layer added later):** this step is idempotent and re-runnable — it creates only *missing* convention files for now-included layers and never touches existing files (per the skip rule above). When a layer is added to `**Layers:**`, `/j-flow-project --update` (Update-mode Step 2b) re-applies the filter table against the current `stack_layers` and backfills the new file (adding `api` → creates `api.md`; `mobile` → `mobile.md`; `web`/`admin` → `web.md` if absent). Layers that are not build layers add nothing here (`e2e` is run in the qa phase).
 
 ### Step 8b: Generate CONSTITUTION.md
 
@@ -334,7 +334,7 @@ Project initialized ✓
   CHANGELOG.md ready
   CONSTITUTION.md created
   .specs/README.md created ({N} features across {P} phases)
-  Agent memory initialized at .specs/.agents/
+  Conventions initialized at .specs/.conventions/
 
 Auto-invoking /j-flow-scaffold...
 ```

@@ -97,46 +97,50 @@ for (const skill of EXPECTED_SKILLS) {
   });
 }
 
-// ── agents ───────────────────────────────────────────────────────────────────
-const EXPECTED_AGENTS = [
-  'j-flow-architect', 'j-flow-backend', 'j-flow-frontend',
-  'j-flow-mobile', 'j-flow-cli', 'j-flow-devops', 'j-flow-quality', 'j-flow-reviewer',
-];
+// ── no custom agents (plan 053) ──────────────────────────────────────────────
+// j-flow ships no agent definitions: build, qa and the technical spec run in the main
+// session, and review starts three generic subagents from briefs under
+// references/review/. What the build agents knew about each stack lives in
+// references/stack/. A new agents/ directory would bring back mandatory delegation and
+// the trust surface plan 038 flagged, so it fails the guard.
+const STACK_REFS = ['api.md', 'web.md', 'mobile.md', 'cli.md', 'infra.md'];
+const REVIEW_BRIEFS = ['common.md', 'app.md', 'behavior.md', 'cold.md', 'discussion.md'];
 
-console.log('\nagents/');
+console.log('\nno custom agents/');
 
-check('agents/ has no orphaned or undeclared files', () => {
-  const actual = fs.readdirSync(path.join(ROOT, 'agents'))
-    .filter((f) => f.endsWith('.md'))
-    .map((f) => f.slice(0, -3));
-  const actualSet = new Set(actual);
-  const expectedSet = new Set(EXPECTED_AGENTS);
-  const missing = EXPECTED_AGENTS.filter((a) => !actualSet.has(a));
-  const orphaned = actual.filter((a) => !expectedSet.has(a));
-  assert(missing.length === 0, `EXPECTED_AGENTS lists files that don't exist: ${missing.join(', ')}`);
-  assert(orphaned.length === 0,
-    `agents/ has files not declared in EXPECTED_AGENTS: ${orphaned.join(', ')}`);
+check('agents/ does not exist', () => {
+  assert(!fs.existsSync(path.join(ROOT, 'agents')),
+    'agents/ must not exist: stack knowledge goes in references/stack/, reviewers in references/review/');
 });
 
-for (const agent of EXPECTED_AGENTS) {
-  check(`${agent}.md exists`, () => {
-    assert(fs.existsSync(path.join(ROOT, 'agents', `${agent}.md`)), `missing agents/${agent}.md`);
+// The agent names are gone from everything the plugin ships and documents. The only
+// places allowed to say them are the CHANGELOG (history) and docs/migrations/ (which
+// has to name the old files to tell people what to do with them).
+check('no file names a removed agent outside CHANGELOG.md and docs/migrations/', () => {
+  const REMOVED = /j-flow-(architect|backend|frontend|mobile|cli|devops|quality|reviewer)(?![\w-])/;
+  const walkAll = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return e.name === 'node_modules' || e.name === '.git' ? [] : walkAll(full);
+    return e.isFile() ? [full] : [];
   });
+  const files = ['skills', 'docs', 'tests/scenarios', '.claude-plugin', '.github']
+    .map((d) => path.join(ROOT, d)).filter((d) => fs.existsSync(d)).flatMap(walkAll)
+    .concat(['README.md', 'package.json'].map((f) => path.join(ROOT, f)))
+    .filter((f) => !path.relative(ROOT, f).startsWith(path.join('docs', 'migrations')));
+  const offenders = files.filter((f) => REMOVED.test(fs.readFileSync(f, 'utf8')))
+    .map((f) => path.relative(ROOT, f));
+  assert(offenders.length === 0, `still names a removed agent: ${offenders.join(', ')}`);
+});
 
-  check(`${agent} has valid frontmatter with required fields`, () => {
-    const content = fs.readFileSync(path.join(ROOT, 'agents', `${agent}.md`), 'utf8');
-    const fm = parseFrontmatter(content);
-    assert(fm, 'must start with a --- frontmatter block');
-    assert(typeof fm.name === 'string' && fm.name.length > 0, 'frontmatter missing name: key');
-    assert(typeof fm.description === 'string' && fm.description.length > 0,
-      'frontmatter missing description: key');
-    assert(fm.tools !== undefined, 'frontmatter missing tools: key');
+for (const f of STACK_REFS) {
+  check(`references/stack/${f} exists`, () => {
+    assert(fs.existsSync(path.join(ROOT, 'skills/j-flow-shared/references/stack', f)), `missing stack/${f}`);
   });
+}
 
-  check(`${agent} frontmatter name matches file name`, () => {
-    const content = fs.readFileSync(path.join(ROOT, 'agents', `${agent}.md`), 'utf8');
-    const fm = parseFrontmatter(content) || {};
-    assert(fm.name === agent, `frontmatter name "${fm.name}" must equal file name "${agent}"`);
+for (const f of REVIEW_BRIEFS) {
+  check(`references/review/${f} exists`, () => {
+    assert(fs.existsSync(path.join(ROOT, 'skills/j-flow-shared/references/review', f)), `missing review/${f}`);
   });
 }
 
@@ -157,14 +161,13 @@ for (const tpl of EXPECTED_TEMPLATES) {
   });
 }
 
-const EXPECTED_AGENT_TEMPLATES = [
-  'j-flow-architect.md', 'j-flow-backend.md', 'j-flow-frontend.md',
-  'j-flow-mobile.md', 'j-flow-cli.md', 'j-flow-devops.md', 'j-flow-quality.md', 'j-flow-reviewer.md',
+const EXPECTED_CONVENTION_TEMPLATES = [
+  'architecture.md', 'api.md', 'web.md', 'mobile.md', 'cli.md', 'infra.md', 'testing.md', 'review.md',
 ];
 
-for (const tpl of EXPECTED_AGENT_TEMPLATES) {
-  check(`templates/agents/${tpl} exists`, () => {
-    const p = path.join(ROOT, 'skills/j-flow-shared/templates/agents', tpl);
+for (const tpl of EXPECTED_CONVENTION_TEMPLATES) {
+  check(`templates/conventions/${tpl} exists`, () => {
+    const p = path.join(ROOT, 'skills/j-flow-shared/templates/conventions', tpl);
     assert(fs.existsSync(p), `missing: ${p}`);
   });
 }
@@ -172,7 +175,7 @@ for (const tpl of EXPECTED_AGENT_TEMPLATES) {
 // ── references ───────────────────────────────────────────────────────────────
 const EXPECTED_REFERENCES = [
   'gate-core.md', 'gate-cascade.md', 'gate-symbols.md', 'spec-markers.md',
-  'layer-order.md', 'code-style.md', 'agent-scopes.md', 'overrides.md',
+  'layer-order.md', 'code-style.md', 'overrides.md',
   'workflow-modes.md', 'language-contract.md',
 ];
 
@@ -206,7 +209,7 @@ for (const skill of OVERRIDE_WIRED_SKILLS) {
 // ── layer consistency (mapping completeness) ─────────────────────────────────
 // Every selectable STACK layer must be wired consistently across the surfaces that
 // use the STACK taxonomy (web/api/mobile/admin[/e2e/cli]): the scaffold valid-values
-// enum, its `has_<layer>` flag, the product.md **Layers:** enum, and an owning agent.
+// enum, its `has_<layer>` flag, the product.md **Layers:** enum, and its stack reference.
 //
 // This is MAPPING-COMPLETENESS, not string-equality: each layer must map to the RIGHT
 // thing per surface. We deliberately do NOT assert a stack-layer name appears in the
@@ -219,12 +222,12 @@ for (const skill of OVERRIDE_WIRED_SKILLS) {
 // design — that is what stops a half-wired layer from shipping green (plan 037 Phase 0).
 // When a layer is added: register it here AND in every surface, atomically.
 const STACK_LAYERS = {
-  web: { agent: 'j-flow-frontend' },
-  api: { agent: 'j-flow-backend' },
-  mobile: { agent: 'j-flow-mobile' },
-  admin: { agent: 'j-flow-frontend' },   // reuses frontend — a mapping, not 1:1
-  e2e: { agent: 'j-flow-quality' },    // harness layer — quality-owned, no new agent (plan 037)
-  cli: { agent: 'j-flow-cli' },        // dedicated light agent, consumes 037's profile (plan 036)
+  web: { ref: 'web.md' },
+  api: { ref: 'api.md' },
+  mobile: { ref: 'mobile.md' },
+  admin: { ref: 'web.md' },   // reuses the web reference — a mapping, not 1:1
+  e2e: { ref: null },         // harness layer — written and run in the qa phase, no stack reference (plan 037)
+  cli: { ref: 'cli.md' },     // consumes 037's profile (plan 036)
 };
 
 console.log('\nlayer consistency/');
@@ -255,7 +258,7 @@ const productLayerTokens = layersListMatch
   ? layersListMatch[1].split(',').map((s) => s.trim()).filter(Boolean)
   : [];
 
-for (const [layer, { agent }] of Object.entries(STACK_LAYERS)) {
+for (const [layer, { ref }] of Object.entries(STACK_LAYERS)) {
   check(`scaffold valid-values enum lists \`${layer}\``, () => {
     assert(scaffoldEnumTokens.includes(layer),
       `scaffold "Stack layers" valid-values must list \`${layer}\` (found: ${scaffoldEnumTokens.join(', ') || 'none'})`);
@@ -272,10 +275,12 @@ for (const [layer, { agent }] of Object.entries(STACK_LAYERS)) {
       `product.md **Layers:** enum must list ${layer} (found: ${productLayerTokens.join(', ') || 'none'})`);
   });
 
-  check(`${layer} maps to an owning agent (${agent})`, () => {
-    assert(fs.existsSync(path.join(ROOT, 'agents', `${agent}.md`)),
-      `owning agent ${agent}.md missing for layer ${layer}`);
-  });
+  if (ref) {
+    check(`${layer} maps to a stack reference (${ref})`, () => {
+      assert(fs.existsSync(path.join(ROOT, 'skills/j-flow-shared/references/stack', ref)),
+        `stack reference ${ref} missing for layer ${layer}`);
+    });
+  }
 }
 
 // ── tsconfig base inheritance (plan 039) ──────────────────────────────────────
@@ -378,25 +383,18 @@ check('no skill other than j-flow-finish reads gate-log.md', () => {
 
 // ── technical-spec section scoping (plan 044) ────────────────────────────────
 // technical-spec.md is the largest per-feature artifact (~16k tokens on a real
-// large feature). A builder agent only needs its own layer's sections, and most
-// already said so — but j-flow-backend had drifted to reading the whole file,
-// which is how the convention silently decays. Assert that every agent reading
-// it names sections, with one documented exception.
-//
-// j-flow-reviewer is exempt on purpose: it audits architecture across layer
-// boundaries, so the whole spec is its job. Do not "fix" it.
-const WHOLE_SPEC_READERS = ['j-flow-reviewer.md'];
-
+// large feature). A build layer only needs its own layer's sections, and each stack
+// reference says so — assert that every one that reads it names sections, so the
+// convention cannot silently decay into reading the whole file.
 console.log('\ntechnical-spec section scoping/');
 
-for (const file of fs.readdirSync(path.join(ROOT, 'agents'))) {
-  const content = fs.readFileSync(path.join(ROOT, 'agents', file), 'utf8');
+for (const file of STACK_REFS) {
+  const content = fs.readFileSync(path.join(ROOT, 'skills/j-flow-shared/references/stack', file), 'utf8');
   if (!content.includes('technical-spec.md')) continue;
-  if (WHOLE_SPEC_READERS.includes(file)) continue;
-  check(`agents/${file} scopes technical-spec.md to its layer's sections`, () => {
+  check(`stack/${file} scopes technical-spec.md to its layer's sections`, () => {
     assert(
-      /technical-spec\.md`? — [^\n]*section/i.test(content),
-      `${file} reads technical-spec.md without naming which sections; scope it to its layer (or add it to WHOLE_SPEC_READERS with a reason)`,
+      /technical-spec\.md`?\s+(?:—\s+)?[^\n]*?sections?/i.test(content),
+      `${file} reads technical-spec.md without naming which sections; scope it to its layer`,
     );
   });
 }
@@ -456,7 +454,6 @@ const NARRATIVE = [
   path.join(ROOT, 'README.md'),
   ...walk(path.join(ROOT, 'docs')),
   ...walk(path.join(ROOT, 'skills')),
-  ...walk(path.join(ROOT, 'agents')),
 ].filter((f) => fs.existsSync(f));
 
 check('no doc describes gate-context.md as append-only', () => {
@@ -721,7 +718,7 @@ const FROZEN_VOCABULARY = [
 
 check('frozen vocabulary is declared in the contract and still used', () => {
   const contract = fs.readFileSync(path.join(ROOT, LANGUAGE_CONTRACT), 'utf8');
-  const corpus = [...walk(path.join(ROOT, 'skills')), ...walk(path.join(ROOT, 'agents'))]
+  const corpus = [...walk(path.join(ROOT, 'skills'))]
     .filter((f) => path.relative(ROOT, f) !== LANGUAGE_CONTRACT)
     .map((f) => fs.readFileSync(f, 'utf8'))
     .join('\n');
@@ -757,16 +754,12 @@ check('prose templates point at the contract and docs templates do not', () => {
     'feature-doc.md writes under docs/ and follows Docs language — it must not carry the Spec-language pointer');
 });
 
-check('every generator skill and agent declares its output language', () => {
+check('every generator skill declares its output language', () => {
   const skills = ['spec', 'plan', 'build', 'qa', 'review', 'finish', 'reopen', 'project'];
   const offenders = [];
   for (const name of skills) {
     const f = path.join(ROOT, 'skills', `j-flow-${name}`, 'SKILL.md');
     if (!fs.readFileSync(f, 'utf8').includes('language-contract.md')) offenders.push(`j-flow-${name}`);
-  }
-  for (const agent of EXPECTED_AGENTS) {
-    const f = path.join(ROOT, 'agents', `${agent}.md`);
-    if (!fs.readFileSync(f, 'utf8').includes('language-contract.md')) offenders.push(agent);
   }
   assert(offenders.length === 0, `no language instruction: ${offenders.join(', ')}`);
 });

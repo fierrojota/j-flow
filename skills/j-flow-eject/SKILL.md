@@ -1,6 +1,6 @@
 ---
 name: j-flow-eject
-description: "Copy a j-flow template, reference, agent definition, or agent memory file from the plugin into the target repo under `.specs/.overrides/` so it can be customized without forking. Usage: /j-flow-eject [asset-path]"
+description: "Copy a j-flow template, reference (the stack and review references included), or convention template from the plugin into the target repo under `.specs/.overrides/` so it can be customized without forking. Usage: /j-flow-eject [asset-path]"
 ---
 
 # j-flow-eject
@@ -12,16 +12,15 @@ Copy a single j-flow asset into the target repo's `.specs/.overrides/` tree so y
 | Asset kind | Source path (plugin) | Destination (target repo) |
 |------------|----------------------|---------------------------|
 | Template | `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/<file>` | `.specs/.overrides/templates/<file>` |
-| Agent memory template | `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/agents/<file>` | `.specs/.overrides/templates/agents/<file>` |
+| Convention template | `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/conventions/<file>` | `.specs/.overrides/templates/conventions/<file>` |
 | Reference | `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/<file>` | `.specs/.overrides/references/<file>` |
-| Agent definition | `${CLAUDE_PLUGIN_ROOT}/agents/<file>` | `.specs/.overrides/agents/<file>` |
 
 ## Usage
 
 ```
 /j-flow-eject                                  # interactive: list categories and pick
 /j-flow-eject templates/technical-spec.md      # eject a specific template
-/j-flow-eject agents/j-flow-frontend.md        # eject a specific agent definition
+/j-flow-eject references/stack/web.md          # eject the web stack reference
 /j-flow-eject references/code-style.md         # eject a reference
 ```
 
@@ -33,18 +32,17 @@ If no argument: list ejectable assets by category and ask the user to pick one. 
 
 If argument provided, validate in this order — fail closed, stop at the first violation:
 
-1. Reject if the argument contains `..` anywhere, starts with `/` or `~`, or contains a null byte. Stop with: `Invalid path. Must be a relative path under one of: templates/, templates/agents/, references/, agents/ — no '..', and no absolute or home-relative paths.` (A bare prefix check is not enough — `templates/../../../../etc/passwd` starts with `templates/` too.)
-2. Validate the (now traversal-free) path matches one of the four allowed prefixes (`templates/`, `templates/agents/`, `references/`, `agents/`). Reject anything else with: `Invalid path. Allowed prefixes: templates/, templates/agents/, references/, agents/`.
+1. Reject if the argument contains `..` anywhere, starts with `/` or `~`, or contains a null byte. Stop with: `Invalid path. Must be a relative path under one of: templates/, templates/conventions/, references/ — no '..', and no absolute or home-relative paths.` (A bare prefix check is not enough — `templates/../../../../etc/passwd` starts with `templates/` too.)
+2. Validate the (now traversal-free) path matches one of the four allowed prefixes (`templates/`, `templates/conventions/`, `references/`). Reject anything else with: `Invalid path. Allowed prefixes: templates/, templates/conventions/, references/`.
 
 ### Step 2: Verify source exists and is contained
 
 Resolve the source path under `${CLAUDE_PLUGIN_ROOT}`:
 - `templates/<file>` → `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/<file>`
-- `templates/agents/<file>` → `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/agents/<file>`
+- `templates/conventions/<file>` → `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/conventions/<file>`
 - `references/<file>` → `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/<file>`
-- `agents/<file>` → `${CLAUDE_PLUGIN_ROOT}/agents/<file>`
 
-After resolving to an absolute path, verify it is still contained under the corresponding plugin directory above (`${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/`, `.../references/`, or `${CLAUDE_PLUGIN_ROOT}/agents/`) — reject if the resolved path falls outside it, even if Step 1's string check passed. This is defense in depth, not redundant: it also catches anything Step 1 missed.
+After resolving to an absolute path, verify it is still contained under the corresponding plugin directory above (`${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/` or `.../references/`) — reject if the resolved path falls outside it, even if Step 1's string check passed. This is defense in depth, not redundant: it also catches anything Step 1 missed.
 
 If the source file does not exist, stop with: `Source not found: <path>. Run /j-flow-eject without arguments to list available assets.`
 

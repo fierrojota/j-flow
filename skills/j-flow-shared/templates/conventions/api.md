@@ -1,4 +1,4 @@
-# j-flow-backend — Agent Memory
+# API conventions
 
 **Project:** {project name}
 **Stack:** NestJS 11 + Mongoose (MongoDB) + JWT auth

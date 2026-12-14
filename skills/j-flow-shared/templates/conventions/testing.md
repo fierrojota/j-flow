@@ -1,4 +1,4 @@
-# j-flow-quality — Agent Memory
+# Testing conventions
 
 **Project:** {project name}
 **Test stack:** Jest, @nestjs/testing + supertest, flutter_test, integration_test, Playwright, Storybook, Widgetbook

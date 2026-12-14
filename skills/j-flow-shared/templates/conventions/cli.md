@@ -1,4 +1,4 @@
-# j-flow-cli — Agent Memory
+# CLI conventions
 
 **Project:** {project name}
 **Stack:** TypeScript + commander + tsup + vitest + picocolors
