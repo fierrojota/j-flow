@@ -665,7 +665,7 @@ const TEMPLATE_HEADINGS = {
   'qa-report.md': ['Test Results', 'Failures', 'Manual Checklist Results'],
   'review-findings.md': [
     'Critical (must fix before approval)', 'Major (should fix)', 'Minor (optional)',
-    'Verdict',
+    'Disputed', 'Withdrawn', 'Verdict',
   ],
 };
 
