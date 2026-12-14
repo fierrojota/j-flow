@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+- **The eight custom agents are gone.** `agents/` no longer exists. `/j-flow-build`, `/j-flow-qa` and `/j-flow-spec technical` run in your own session, which reads the stack reference of each layer when that layer has tasks. What the build agents knew about each stack moved to `skills/j-flow-shared/references/stack/{api,web,mobile,cli,infra}.md`. Delegating `ui` and `mobile` in parallel is now an option, not a rule.
+- **Repo memory moved from `.specs/.agents/` to `.specs/.conventions/`**, with topic names instead of agent names (`architecture`, `api`, `web`, `mobile`, `cli`, `infra`, `testing`, `review`). `/j-flow-project`, `/j-flow-start`, `/j-flow-finish` and `/j-flow-check --repo` follow it; `check --repo` reports a v2 layout. Steps and a detector are in [docs/migrations/v3.0.0.md](docs/migrations/v3.0.0.md).
+- **`.specs/.overrides/agents/` is no longer read**, and `/j-flow-eject` no longer takes `agents/` or `templates/agents/`. Eject `references/stack/*.md` or `references/review/*.md` instead.
+- **`tasks.json` tasks no longer carry an `"agent"` key.** An existing key is ignored.
+
+### Changed
+- **`/j-flow-review` starts three reviewers with different context, then they discuss.** One has the app's context (specs, tasks, conventions), one has only the acceptance criteria and checks behavior and security (it can run the app), and one sees only the diff. After round 1 each reviewer gets the others' findings, unattributed, and confirms or rebuts them with evidence. The session classifies findings as confirmed, disputed or withdrawn and does not arbitrate; disputed findings are decided by the user, and a disputed critical blocks approval. `review-findings.md` gains an origin on every finding, a round number, and `## Disputed` and `## Withdrawn` sections. After round 3 with critical findings open, the skill asks before another `/j-flow-build --fix`.
+- **`/j-flow-qa` cannot fix silently any more.** The agent's missing `Edit` tool was the only thing enforcing "QA reports, it does not fix". The skill now compares `git status` before and after the stages and goes red if tracked code changed.
+- The decision ladder `/j-flow-build` handed to each agent is now one stated goal with its reason (build the least that meets the ACs, because anything without an AC becomes a review finding).
+- Overrides: the dispatch and tool-ceiling rules went with the agent definitions. The trust boundary for `.specs/.overrides/` and `.specs/**` is now stated in `references/overrides.md`.
+- README, `docs/FLOW.md` and `docs/adapting-your-stack.md` describe the new flow.
+
+### Added
+- `references/review/{common,app,behavior,cold,discussion}.md`: what each reviewer is told. Ejectable.
+- Validator guards: no `agents/` directory, stack and review references present, and no file outside the CHANGELOG and `docs/migrations/` names a removed agent.
+
 ## [2.5.2] - 2026-12-13
 
 ### Fixed

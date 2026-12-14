@@ -21,7 +21,6 @@
   ],
   "private": true,
   "files": [
-    "agents/",
     "skills/",
     "docs/",
     ".claude-plugin/",

@@ -2,8 +2,8 @@
 
 j-flow ships an opinionated stack (MongoDB + NestJS + React + Flutter). The **gate
 workflow itself is stack-agnostic** — specs, plans, gates, and traceability don't care
-what you build with. What *is* stack-specific are the domain agents (the code they
-write), the scaffold, and the QA stage commands.
+what you build with. What *is* stack-specific are the stack references (what each layer
+is built with, and so the code that gets written), the scaffold, and the QA stage commands.
 
 You don't have to fork the plugin to change the stack-specific parts. j-flow is
 **opinionated by default, adaptable by ejecting**: copy an asset into your repo with
@@ -49,7 +49,7 @@ under `apps/<layer>/` from day one, growth is purely additive:
 
 ```bash
 # 1. add the layer to PRODUCT.md's **Layers:** line (e.g. cli  →  cli, web, mobile)
-# 2. re-run project sync — backfills agent memory + shows the scaffold delta
+# 2. re-run project sync — backfills convention files + shows the scaffold delta
 /j-flow-project --update
 # 3. generate the newly-included app/packages/CI (existing code is never moved or rewritten)
 /j-flow-scaffold
@@ -68,9 +68,9 @@ printed for you to merge rather than rewritten.
 | Layer | Stack-specific? | Overridable via eject? |
 |-------|-----------------|------------------------|
 | Gate workflow, `gate-context.md`, specs, tasks, backlog | No — stack-agnostic | n/a (works as-is for any stack) |
-| **Domain agents** (`j-flow-backend`, `j-flow-frontend`, `j-flow-mobile`, `j-flow-devops`, `j-flow-architect`, `j-flow-reviewer`, `j-flow-quality`) | Yes | ✅ Yes |
+| **Stack references** (`references/stack/api.md`, `web.md`, `mobile.md`, `cli.md`, `infra.md`) and **review briefs** (`references/review/*.md`) | Yes | ✅ Yes |
 | **Templates** (spec, technical-spec, tasks, review-guide, product, design, constitution, …) | Partly | ✅ Yes |
-| **References** (code-style, agent-scopes, layer-order, gate-core, gate-cascade, gate-symbols, spec-markers) | Partly | ✅ Yes |
+| **References** (code-style, layer-order, gate-core, gate-cascade, gate-symbols, spec-markers) | Partly | ✅ Yes |
 | `/j-flow-scaffold` monorepo generation | Yes | ❌ No — bring your own repo |
 | `/j-flow-qa` stage commands (`pnpm test`, `flutter test`, …) | Yes | ❌ No — see boundary below |
 
@@ -82,8 +82,8 @@ uses your copy if it exists.
 ## The adapt workflow
 
 ```bash
-/j-flow-eject agents/j-flow-backend.md        # copies it to .specs/.overrides/agents/j-flow-backend.md
-# edit .specs/.overrides/agents/j-flow-backend.md for your stack
+/j-flow-eject references/stack/api.md         # copies it to .specs/.overrides/references/stack/api.md
+# edit .specs/.overrides/references/stack/api.md for your stack
 # commit the override; from now on /j-flow-build uses it
 ```
 
@@ -92,35 +92,36 @@ never overwrites an existing override.
 
 ## Worked example: swap the backend from NestJS to Django
 
-1. **Eject the backend agent and the technical-spec template:**
+1. **Eject the api stack reference and the technical-spec template:**
    ```bash
-   /j-flow-eject agents/j-flow-backend.md
+   /j-flow-eject references/stack/api.md
    /j-flow-eject templates/technical-spec.md
    ```
-2. **Rewrite `.specs/.overrides/agents/j-flow-backend.md`** for your stack: replace the
-   NestJS + Mongoose expertise with Django + Django REST Framework + your ORM, the test
-   tooling (pytest instead of Jest/supertest), and the file/layout conventions. Keep the
-   agent's *contract* the same — it still owns the data/service/api layers and writes
-   unit tests in the same pass.
+2. **Rewrite `.specs/.overrides/references/stack/api.md`** for your stack: replace the
+   NestJS + Mongoose stack and rules with Django + Django REST Framework + your ORM, the
+   test tooling (pytest instead of Jest/supertest), and the file/layout conventions. Keep
+   its *contract* the same — it still covers the data/service/api layers and says that
+   unit tests are written in the same pass.
 3. **Adjust `.specs/.overrides/templates/technical-spec.md`** so the architecture
    sections match your stack's concepts (models/serializers/viewsets instead of
    schemas/services/controllers).
-4. Optionally eject `references/code-style.md` and `references/agent-scopes.md` to
-   restate the conventions and the layer→agent mapping for your stack.
+4. Optionally eject `references/code-style.md` to restate the conventions for your stack,
+   and `references/review/app.md` if the review's stack-pattern checks (NestJS, React,
+   Flutter) should name your framework's patterns instead.
 5. Run the flow normally: `/j-flow-spec technical` and `/j-flow-build` now use your
    overrides.
 
-The same pattern applies to swapping the frontend (`agents/j-flow-frontend.md`) or
-mobile (`agents/j-flow-mobile.md`) agent.
+The same pattern applies to swapping the frontend (`references/stack/web.md`) or
+mobile (`references/stack/mobile.md`) reference.
 
 ## The honest boundary
 
-Overrides reach the **agents, templates, and references** — enough to retarget *what
-the agents know and the code they write*. They do **not** reach:
+Overrides reach the **templates and references** — enough to retarget *what
+the session knows about each layer and the code it writes*. They do **not** reach:
 
 - **`/j-flow-scaffold`.** It generates a specific NestJS + React + Flutter monorepo. A
   different-stack project should **skip scaffold** and bring its own already-set-up
-  repo. Run `/j-flow-project` to define PRODUCT/DESIGN/agents, then go straight to
+  repo. Run `/j-flow-project` to define PRODUCT/DESIGN/conventions, then go straight to
   `/j-flow-start` for your first feature.
 - **`/j-flow-qa` stage commands.** The 7 QA stages run concrete shell commands
   (`pnpm lint`, `pnpm test`, `flutter test`, `playwright test`, …). These live in the

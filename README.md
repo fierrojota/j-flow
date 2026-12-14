@@ -11,7 +11,7 @@
 
 ## What this is (and isn't)
 
-j-flow is my lab for spec-driven development. It's where I test how far blocking gates, living specs and per-layer agents can push an AI coding assistant on a full-stack proof of concept. It's public, it works and it's opinionated, but it's an experiment. It isn't a framework I'd ask you to bet a production codebase on.
+j-flow is my lab for spec-driven development. It's where I test how far blocking gates, living specs and a review done by readers who each know something different can push an AI coding assistant on a full-stack proof of concept. It's public, it works and it's opinionated, but it's an experiment. It isn't a framework I'd ask you to bet a production codebase on.
 
 If you came from my YouTube series [*From prototype to real app*](https://www.youtube.com/playlist?list=PLfvJiH1vO9Jo) (in Spanish): the series uses GitHub's Spec Kit with a TDD approach, not j-flow. What I learn here feeds the series, but the series doesn't depend on it.
 
@@ -69,11 +69,11 @@ claude plugin install j-flow --scope project
 /j-flow-start checkout-coupons   # creates the feature branch + .specs/checkout-coupons/
 /j-flow-spec                     # dialogue: what / who / trigger / acceptance criteria
                                  #   → writes functional-spec.md, waits for your approval   [GATE]
-/j-flow-spec technical           # the architect agent drafts the technical spec            [GATE]
+/j-flow-spec technical           # drafts the technical spec from the approved functional one [GATE]
 /j-flow-plan                     # breaks ACs into layered tasks + a manual review guide     [GATE]
 /j-flow-build                    # implements data → service → api → ui → mobile, one commit per layer
 /j-flow-qa                       # runs the 7 QA stages; red → /j-flow-build --fix → repeat  [GATE]
-/j-flow-review                   # audits the code against the spec; changes → fix loop      [GATE]
+/j-flow-review                   # three reviewers with different context, then they discuss [GATE]
 /j-flow-finish                   # writes the feature README, updates CHANGELOG, opens a PR
 ```
 
@@ -82,10 +82,10 @@ At each `[GATE]` j-flow stops and asks — nothing advances until the gate is me
 ## Quick Start
 
 ```
-/j-flow-project           # one-time setup (PRODUCT.md, DESIGN.md, .specs/config.md, agent memory, auto-triggers scaffold)
+/j-flow-project           # one-time setup (PRODUCT.md, DESIGN.md, .specs/config.md, repo conventions, auto-triggers scaffold)
 /j-flow-start {slug}      # begin a new feature
 /j-flow-spec              # write functional spec via dialogue
-/j-flow-spec technical    # write technical spec via j-flow-architect agent
+/j-flow-spec technical    # write the technical spec
 /j-flow-plan              # generate task plan + review guide
 /j-flow-build             # implement by layer (data → service → api → ui → mobile → infra)
 /j-flow-qa                # run QA gate (7 stages, layer-aware — skips stages for untouched layers)
@@ -98,16 +98,16 @@ At each `[GATE]` j-flow stops and asks — nothing advances until the gate is me
 
 | Skill | Purpose |
 |-------|---------|
-| `/j-flow-project [--update] [--from FILE] [--from-design FILE]` | Define project — PRODUCT.md, DESIGN.md, `.specs/config.md` (workflow mode + languages), agent memory; first run auto-triggers scaffold |
+| `/j-flow-project [--update] [--from FILE] [--from-design FILE]` | Define project — PRODUCT.md, DESIGN.md, `.specs/config.md` (workflow mode + languages), repo conventions; first run auto-triggers scaffold |
 | `/j-flow-scaffold [--review]` | Generate monorepo scaffold (React + Vite, NestJS, Flutter); `--review` is read-only |
 | `/j-flow-recommend` | Suggest plugins/tools for the workflow, then offer to start the next backlog feature |
 | `/j-flow-start {slug} [--quick]` | Initialize feature — git branch, `.specs/{slug}/`, gate-context; `--quick` marks it fast-track (collapses redundant gate confirmations for small changes — never skips QA/Review or a blocking outcome) |
 | `/j-flow-spec [technical\|--explore]` | Functional spec via dialogue → approval gate; `technical` generates technical spec; `--explore` for lightweight scoping before committing |
 | `/j-flow-plan` | Task plan + review guide → approval gate |
-| `/j-flow-build` | Layered implementation by domain agent, unit tests per layer |
+| `/j-flow-build` | Layered implementation in your session, one stack reference per layer, unit tests per layer |
 | `/j-flow-build --fix` | Resolve QA or review findings |
 | `/j-flow-qa` | QA gate — 7 stages, layer-aware (skips stages for untouched layers) — blocks review if red |
-| `/j-flow-review` | Code quality audit vs technical spec |
+| `/j-flow-review` | Three reviewers started with different context — one that knows the app, one that checks behavior and security, one cold — who then discuss each other's findings |
 | `/j-flow-finish` | Feature README + CHANGELOG \[Unreleased\] + integrate the branch (PR, or local merge in `solo` mode) |
 | `/j-flow-release [major\|minor\|patch]` | Semver bump + git tag + PR to main (`team` mode) |
 | `/j-flow-reopen` | Reopen feature to a prior gate |
@@ -116,13 +116,13 @@ At each `[GATE]` j-flow stops and asks — nothing advances until the gate is me
 | `/j-flow-check --all` | All features summary |
 | `/j-flow-check --repo [--verbose]` | Read-only repo health check — drift, missing artifacts, backlog vs gates inconsistency |
 | `/j-flow-check --consistency [--verbose]` | Cross-consistency check — every AC has a task, every task has an AC, every AC has a test, no AC contradicts system spec |
-| `/j-flow-eject [path]` | Copy a template / reference / agent into `.specs/.overrides/` for customization |
+| `/j-flow-eject [path]` | Copy a template or reference (stack and review ones included) into `.specs/.overrides/` for customization |
 
 For the complete command-by-command workflow reference, see **[docs/FLOW.md](docs/FLOW.md)**.
 
 ## Stack
 
-j-flow is **deliberately opinionated**: the build agents assume this exact stack. The *gate workflow itself* is stack-agnostic, but if your stack differs you'll need to adapt the domain agents — `/j-flow-eject` lets you override them without forking. See **[docs/adapting-your-stack.md](docs/adapting-your-stack.md)** for the full adaptation guide (and its honest boundaries). On MongoDB + NestJS + React + Flutter it works out of the box.
+j-flow is **deliberately opinionated**: the stack references assume this exact stack. The *gate workflow itself* is stack-agnostic, but if your stack differs you'll need to adapt those references (`skills/j-flow-shared/references/stack/`) — `/j-flow-eject` lets you override them without forking. See **[docs/adapting-your-stack.md](docs/adapting-your-stack.md)** for the full adaptation guide (and its honest boundaries). On MongoDB + NestJS + React + Flutter it works out of the box.
 
 | Layer | Technology |
 |-------|-----------|
@@ -146,10 +146,10 @@ Key files generated in your target repo by j-flow:
 | `CONSTITUTION.md` | **Inviolable project principles** — enforced by `/j-flow-review` as a blocking gate. Generated by `/j-flow-project`. Descriptive context stays in PRODUCT.md/DESIGN.md; only restrictions go here. |
 | `CHANGELOG.md` | Keep-a-Changelog format; updated by `/j-flow-finish` and `/j-flow-release` |
 | `.specs/README.md` | Feature backlog with status symbols |
-| `.specs/.agents/` | Per-agent memory files — accumulated learned patterns |
+| `.specs/.conventions/` | What this repo already does, per topic (architecture, api, web, mobile, cli, infra, testing, review) — accumulated learned patterns |
 | `.specs/{slug}/` | Per-feature folder: `meta.md`, `gate-context.md`, specs, tasks, README |
 | `.specs/_system/` | **Living system spec** — one file per domain (e.g. `auth.md`, `users.md`). Accumulates Acceptance Criteria from every finished feature. Auto-updated by `/j-flow-finish`. Read by `/j-flow-spec` as the behavioral baseline to avoid contradictions. |
-| `.specs/.overrides/` | Ejected plugin assets (`/j-flow-eject`), edited per target repo. **Trust surface equivalent to executable code** — an overridden agent definition fully controls that agent's behavior when dispatched (tool-scope-ceilinged, never widened; see `references/overrides.md`). Review a change here like you'd review a code change, not a doc change. |
+| `.specs/.overrides/` | Ejected plugin assets (`/j-flow-eject`), edited per target repo. **Trust surface equivalent to executable code** — an overridden reference or template is read verbatim as instructions, by your session and by the reviewers (see `references/overrides.md`). Review a change here like you'd review a code change, not a doc change. |
 
 ## Validate plugin structure
 
@@ -157,7 +157,7 @@ Key files generated in your target repo by j-flow:
 node tests/validate.js
 ```
 
-Checks all skills, agents, shared templates, and references have valid structure and frontmatter. No LLM required.
+Checks all skills, shared templates, and references have valid structure and frontmatter, and that no agent definitions have crept back. No LLM required.
 
 ## Contributing
 

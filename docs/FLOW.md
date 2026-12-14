@@ -5,7 +5,7 @@
 ```
 /j-flow-project
   └─ git init -b main if no repo yet; asks workflow mode (team|solo), then creates develop after first commit — team only
-  └─ PRODUCT.md, DESIGN.md, .specs/README.md, .specs/config.md, CHANGELOG.md, agent memory
+  └─ PRODUCT.md, DESIGN.md, .specs/README.md, .specs/config.md, CHANGELOG.md, repo conventions
   └─ asks workflow mode (team|solo) + spec/docs language (default en) → .specs/config.md
   └─ first run: auto-triggers /j-flow-scaffold
   └─ --update: syncs backlog from meta.md + triggers /j-flow-scaffold --review
@@ -18,7 +18,7 @@
      · e2e is a first-class layer: local webServer with web, else external BASE_URL
   └─ Docker Compose: MongoDB + Redis + Mailhog  ← only if api
   └─ GitHub Actions CI  ← test job for TS layers (+ flutter job if mobile)
-  └─ Grow later: edit **Layers:** → /j-flow-project --update (backfills agents + scaffold delta, additive)
+  └─ Grow later: edit **Layers:** → /j-flow-project --update (backfills convention files + scaffold delta, additive)
   └─ On approval: writes .specs/01-infra-base/README.md, marks [✓] in backlog, merges to the base branch (no PR in either mode), sets finish_status: completed in meta.md (skips /j-flow-finish — no tasks.json for a CLI scaffold)
   └─ before /j-flow-recommend: asks whether to cut the initial release (1/2 dialogue → /j-flow-release)
   └─ --review: read-only, reports outdated configs
@@ -44,7 +44,7 @@
   └─ [GATE: FUNCTIONAL SPEC approved]
 
 /j-flow-spec technical
-  └─ Dispatches: j-flow-architect
+  └─ Written in your session from the functional spec, the repo's architecture conventions and the stack references of the touched layers
   └─ Writes: .specs/{slug}/technical-spec.md
   └─ [GATE: TECHNICAL SPEC approved]
   └─ trivial features (few ACs, no new architecture) get a minimal spec — no fabricated sections
@@ -56,7 +56,7 @@
 
 /j-flow-build
   └─ Layer sequence: data → service → api → ui+stories → mobile+widgetbook → infra (cli is a harness layer — no numbered row, runs in the client tier alongside ui/mobile when present)
-  └─ Agents: j-flow-backend (NestJS) / j-flow-frontend (React + Vite) / j-flow-mobile / j-flow-cli / j-flow-devops
+  └─ Built in your session, one stack reference per layer (references/stack/): api (NestJS) / web (React + Vite) / mobile / cli / infra. ui + mobile may be delegated when both are large; nothing else is
   └─ Unit tests written per layer; NestJS E2E specs at api layer
   └─ One commit per layer
   └─ [BUILD completed]
@@ -74,15 +74,16 @@
   └─ [GATE: QA green]
 
 /j-flow-review
-  └─ Dispatches: j-flow-reviewer
-  └─ Audits: spec conformance, stack patterns, security, performance, speculative code
-  └─ Writes: .specs/{slug}/review-findings.md
+  └─ Checks CONSTITUTION.md principles, then starts three reviewers in parallel, each with different context: app (specs, conventions) / behavior and security (ACs, runs the app) / cold (only the diff)
+  └─ Round 2: each reviewer sees the others' findings, unattributed, and confirms or rebuts them with evidence — one round
+  └─ Your session classifies (confirmed / disputed / withdrawn), it does not arbitrate; disputed findings are yours to decide, a disputed critical blocks approval
+  └─ Writes: .specs/{slug}/review-findings.md (each finding with its origin and state)
   └─ [GATE: REVIEW approved]
 
 /j-flow-finish
   └─ Writes: .specs/{slug}/README.md
   └─ Updates: CHANGELOG.md [Unreleased]
-  └─ Updates: .specs/.agents/ (learned patterns)
+  └─ Updates: .specs/.conventions/ (learned patterns)
   └─ Creates: PR to develop (team) · local --no-ff merge into main, branch deleted (solo)
 
 /j-flow-release [major|minor|patch]
@@ -101,7 +102,7 @@
   └─ all features summary
 
 /j-flow-check --repo [--verbose]
-  └─ read-only diagnostics: PRODUCT.md / DESIGN.md / agent memory / backlog drift / per-feature integrity
+  └─ read-only diagnostics: PRODUCT.md / DESIGN.md / conventions / backlog drift / per-feature integrity
   └─ never writes; reports a punch list and suggests which fix skills to run
 
 /j-flow-check --consistency [--verbose]
@@ -109,7 +110,7 @@
   └─ read-only; run any time after /j-flow-spec to catch gaps early
 
 /j-flow-eject [path]
-  └─ copy templates/references/agent files into .specs/.overrides/ so you can customize without forking
+  └─ copy templates/references (stack and review ones included) into .specs/.overrides/ so you can customize without forking
   └─ stages the file; does not commit
   └─ forward skills resolve overrides from `.specs/.overrides/` — see `references/overrides.md`
 
@@ -118,7 +119,7 @@
 When `/j-flow-qa` returns red:
 ```
 /j-flow-qa → red
-  → /j-flow-build --fix  (reads qa-report.md, dispatches domain agent per failure)
+  → /j-flow-build --fix  (reads qa-report.md, fixes each failure in your session)
   → /j-flow-qa           (re-run all 7 stages)
   → repeat until green
   → /j-flow-review
@@ -127,7 +128,7 @@ When `/j-flow-qa` returns red:
 When `/j-flow-review` returns changes-requested:
 ```
 /j-flow-review → changes-requested
-  → /j-flow-build --fix  (reads review-findings.md, dispatches domain agent per finding)
+  → /j-flow-build --fix  (reads review-findings.md, fixes each finding in your session)
   → /j-flow-review       (re-run audit)
   → repeat until approved
   → /j-flow-finish
@@ -144,33 +145,27 @@ When `/j-flow-review` returns changes-requested:
 | `changes-requested` | Review | Critical findings require fixes |
 | `stale` | /j-flow-update | Invalidated by upstream spec change |
 
-## Agent Map
+## Who does what
 
-| Agent | Dispatched by | Expertise |
-|-------|--------------|-----------|
-| j-flow-architect | `/j-flow-spec technical` | Full-stack technical specs |
-| j-flow-backend | `/j-flow-build` (data, service, api layers) | NestJS + MongoDB + supertest E2E |
-| j-flow-frontend | `/j-flow-build` (ui layer) | React + Zustand + React Query + Storybook |
-| j-flow-mobile | `/j-flow-build` (mobile layer) | Flutter + Riverpod + Widgetbook + integration_test |
-| j-flow-cli | `/j-flow-build` (cli layer) | commander + tsup + vitest — light client of the api layer, no NestJS/Mongoose |
-| j-flow-devops | `/j-flow-build` (infra layer) | Docker + GitHub Actions + Railway + Vercel |
-| j-flow-quality | `/j-flow-qa` | Test execution + manual checklist |
-| j-flow-reviewer | `/j-flow-review` | Code quality audit vs specs |
+j-flow ships no custom agents. Build, QA and the technical spec run in your session, which reads the stack reference of each layer when that layer has tasks. The one place that delegates is review, and it does so because the point of it is that the reader was not told what the author knows.
+
+| Phase | Runs in | Reads |
+|-------|---------|-------|
+| `/j-flow-spec technical` | your session | functional spec, `.specs/.conventions/architecture.md`, stack references of the touched layers |
+| `/j-flow-build` | your session | `references/stack/{api,web,mobile,cli,infra}.md` for the layer being built, its technical-spec section, its tasks |
+| `/j-flow-qa` | your session | `review-guide.md`, `.specs/.conventions/testing.md`; QA reports and does not fix |
+| `/j-flow-review` | three subagents, then one discussion round | `references/review/{app,behavior,cold}.md`, each with only the context its brief lists |
 
 ## Feature File Reference
 
 ```
 {project-root}/
 ├── .specs/
-│   ├── .agents/                    ← agent memory (updated by /j-flow-finish)
-│   │   ├── j-flow-architect.md
-│   │   ├── j-flow-backend.md
-│   │   ├── j-flow-frontend.md
-│   │   ├── j-flow-mobile.md
-│   │   ├── j-flow-cli.md
-│   │   ├── j-flow-devops.md
-│   │   ├── j-flow-quality.md
-│   │   └── j-flow-reviewer.md
+│   ├── .conventions/               ← what this repo already does (updated by /j-flow-finish)
+│   │   ├── architecture.md
+│   │   ├── api.md  web.md  mobile.md  cli.md  infra.md
+│   │   ├── testing.md
+│   │   └── review.md               ← updated by /j-flow-review only
 │   └── {slug}/
 │       ├── meta.md                 ← slug, branch, stack, gate checklist
 │       ├── gate-context.md         ← current gate status, one block per gate
@@ -210,4 +205,4 @@ When `/j-flow-review` returns changes-requested:
 - Canonical-source index (which file owns what) → `skills/j-flow-shared/SKILL.md`
 
 Templates at `skills/j-flow-shared/templates/` — referenced by skills at runtime via `${CLAUDE_PLUGIN_ROOT}`.
-References at `skills/j-flow-shared/references/` — gate-core, gate-cascade, gate-symbols, spec-markers, layer-order, code-style, agent-scopes, overrides.
+References at `skills/j-flow-shared/references/` — gate-core, gate-cascade, gate-symbols, spec-markers, layer-order, code-style, overrides, plus `stack/` (what each layer is built with) and `review/` (what each reviewer is told).
