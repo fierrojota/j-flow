@@ -68,7 +68,7 @@ printed for you to merge rather than rewritten.
 | Layer | Stack-specific? | Overridable via eject? |
 |-------|-----------------|------------------------|
 | Gate workflow, `gate-context.md`, specs, tasks, backlog | No — stack-agnostic | n/a (works as-is for any stack) |
-| **Stack references** (`references/stack/api.md`, `web.md`, `mobile.md`, `cli.md`, `infra.md`) and **review briefs** (`references/review/*.md`) | Yes | ✅ Yes |
+| **Stack references** (`references/stack/api.md`, `web.md`, `mobile.md`, `cli.md`, `infra.md`) and **review brief** (`references/review/reviewer.md`) | Yes | ✅ Yes |
 | **Templates** (spec, technical-spec, tasks, review-guide, product, design, constitution, …) | Partly | ✅ Yes |
 | **References** (code-style, layer-order, gate-core, gate-cascade, gate-symbols, spec-markers) | Partly | ✅ Yes |
 | `/j-flow-scaffold` monorepo generation | Yes | ❌ No — bring your own repo |
@@ -106,7 +106,7 @@ never overwrites an existing override.
    sections match your stack's concepts (models/serializers/viewsets instead of
    schemas/services/controllers).
 4. Optionally eject `references/code-style.md` to restate the conventions for your stack,
-   and `references/review/app.md` if the review's stack-pattern checks (NestJS, React,
+   and `references/review/reviewer.md` if the review's stack-pattern checks (NestJS, React,
    Flutter) should name your framework's patterns instead.
 5. Run the flow normally: `/j-flow-spec technical` and `/j-flow-build` now use your
    overrides.

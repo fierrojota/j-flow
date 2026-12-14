@@ -35,7 +35,7 @@ Everything else under `.specs/**` — conventions, specs, tasks, `gate-context.m
 ## What overrides can and cannot reach
 
 - **Reachable:** templates and references — among them `references/stack/*.md` (what each
-  layer is built with) and `references/review/*.md` (what each reviewer is told). This is
+  layer is built with) and `references/review/reviewer.md` (what the reviewer is told). This is
   enough to retarget the *specs, conventions, and the code that gets written* to a
   different stack.
 - **NOT reachable:** the SKILL.md bodies themselves — including `/j-flow-scaffold`'s

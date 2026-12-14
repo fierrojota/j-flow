@@ -21,7 +21,7 @@ This skill does not execute. It bundles shared assets that other j-flow skills r
 | Build layer order, which stack reference each layer uses | `references/layer-order.md` |
 | Implementation + spec constraints | `references/code-style.md` |
 | What each layer is built with | `references/stack/{api,web,mobile,cli,infra}.md` |
-| What each reviewer is told (three contexts, discussion round) | `references/review/{common,app,behavior,cold,discussion}.md` |
+| What the reviewer is told | `references/review/reviewer.md` |
 | Override resolution — how ejected assets under `.specs/.overrides/` take precedence over plugin defaults | `references/overrides.md` |
 | Workflow modes (`solo`/`team`), base-branch resolution | `references/workflow-modes.md` |
 | Language contract — what is translated and what is frozen | `references/language-contract.md` |

@@ -11,7 +11,7 @@
 
 ## What this is (and isn't)
 
-j-flow is my lab for spec-driven development. It's where I test how far blocking gates, living specs and a review done by readers who each know something different can push an AI coding assistant on a full-stack proof of concept. It's public, it works and it's opinionated, but it's an experiment. It isn't a framework I'd ask you to bet a production codebase on.
+j-flow is my lab for spec-driven development. It's where I test how far blocking gates, living specs and a review done by a reader who did not write the code can push an AI coding assistant on a full-stack proof of concept. It's public, it works and it's opinionated, but it's an experiment. It isn't a framework I'd ask you to bet a production codebase on.
 
 If you came from my YouTube series [*From prototype to real app*](https://www.youtube.com/playlist?list=PLfvJiH1vO9Jo) (in Spanish): the series uses GitHub's Spec Kit with a TDD approach, not j-flow. What I learn here feeds the series, but the series doesn't depend on it.
 
@@ -73,7 +73,7 @@ claude plugin install j-flow --scope project
 /j-flow-plan                     # breaks ACs into layered tasks + a manual review guide     [GATE]
 /j-flow-build                    # implements data → service → api → ui → mobile, one commit per layer
 /j-flow-qa                       # runs the 7 QA stages; red → /j-flow-build --fix → repeat  [GATE]
-/j-flow-review                   # three reviewers with different context, then they discuss [GATE]
+/j-flow-review                   # a reviewer that did not write the code audits it          [GATE]
 /j-flow-finish                   # writes the feature README, updates CHANGELOG, opens a PR
 ```
 
@@ -107,7 +107,7 @@ At each `[GATE]` j-flow stops and asks — nothing advances until the gate is me
 | `/j-flow-build` | Layered implementation in your session, one stack reference per layer, unit tests per layer |
 | `/j-flow-build --fix` | Resolve QA or review findings |
 | `/j-flow-qa` | QA gate — 7 stages, layer-aware (skips stages for untouched layers) — blocks review if red |
-| `/j-flow-review` | Three reviewers started with different context — one that knows the app, one that checks behavior and security, one cold — who then discuss each other's findings |
+| `/j-flow-review` | Code audit vs the specs, by a subagent that did not write the code |
 | `/j-flow-finish` | Feature README + CHANGELOG \[Unreleased\] + integrate the branch (PR, or local merge in `solo` mode) |
 | `/j-flow-release [major\|minor\|patch]` | Semver bump + git tag + PR to main (`team` mode) |
 | `/j-flow-reopen` | Reopen feature to a prior gate |

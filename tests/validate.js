@@ -99,12 +99,12 @@ for (const skill of EXPECTED_SKILLS) {
 
 // ── no custom agents (plan 053) ──────────────────────────────────────────────
 // j-flow ships no agent definitions: build, qa and the technical spec run in the main
-// session, and review starts three generic subagents from briefs under
+// session, and review starts one generic subagent from the brief in
 // references/review/. What the build agents knew about each stack lives in
 // references/stack/. A new agents/ directory would bring back mandatory delegation and
 // the trust surface plan 038 flagged, so it fails the guard.
 const STACK_REFS = ['api.md', 'web.md', 'mobile.md', 'cli.md', 'infra.md'];
-const REVIEW_BRIEFS = ['common.md', 'app.md', 'behavior.md', 'cold.md', 'discussion.md'];
+const REVIEW_BRIEFS = ['reviewer.md'];
 
 console.log('\nno custom agents/');
 
@@ -662,7 +662,7 @@ const TEMPLATE_HEADINGS = {
   'qa-report.md': ['Test Results', 'Failures', 'Manual Checklist Results'],
   'review-findings.md': [
     'Critical (must fix before approval)', 'Major (should fix)', 'Minor (optional)',
-    'Disputed', 'Withdrawn', 'Verdict',
+    'Verdict',
   ],
 };
 

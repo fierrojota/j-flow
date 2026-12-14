@@ -1,6 +1,6 @@
 ---
 name: j-flow-review
-description: "Review the change with three reviewers started with different context (the app, behavior and security, and cold), who then discuss their findings. Only reachable if QA gate is green. Produces review-findings.md. Usage: /j-flow-review"
+description: "Review the change against the approved specs with a reviewer that did not write it. Only reachable if QA gate is green. Produces review-findings.md. Usage: /j-flow-review"
 ---
 
 # j-flow-review
@@ -11,13 +11,13 @@ description: "Review the change with three reviewers started with different cont
 
 **Language:** prose this skill writes follows the project's `**Spec language:**` (and `**Docs language:**` where it writes under `docs/` or the CHANGELOG); headings, gate vocabulary, IDs and code stay English. Canonical: `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/language-contract.md`.
 
-This session built the code, so it does not judge it: it checks the principles, hands the work to the reviewers, and puts together what they return. Read:
+This session built the code, so it does not judge it: it checks the principles, hands the work to a reviewer, and writes down what comes back. Read:
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-core.md` — gate format
 2. `.specs/{slug}/gate-context.md` — accumulated decisions, and the round number of a previous `[REVIEW]` block
 3. `CONSTITUTION.md` — project principles to enforce (if absent: warn and skip check)
 4. Template: `templates/review-findings.md` — output format
-5. The reviewer briefs in `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/review/` (`common.md`, `app.md`, `behavior.md`, `cold.md`, `discussion.md`), which you pass on to the reviewers and do not apply yourself.
+5. The reviewer brief `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/review/reviewer.md`, which you pass on to the reviewer and do not apply yourself.
 
 ## Gate Check
 
@@ -30,7 +30,7 @@ If QA gate is absent, red, or stale:
 
 ### Principles check (blocking)
 
-Before starting the reviewers, check `CONSTITUTION.md`:
+Before starting the reviewer, check `CONSTITUTION.md`:
 
 1. **If file does not exist:** print `⚠ CONSTITUTION.md not found — principles check skipped. Run /j-flow-project to generate it.` Continue (non-blocking).
 
@@ -54,11 +54,11 @@ Before starting the reviewers, check `CONSTITUTION.md`:
    ```
    Do NOT write any gate entry. Stop here.
 
-5. **If all principles pass:** print `✓ Constitution: {N} principles checked.` Continue to the reviewers.
+5. **If all principles pass:** print `✓ Constitution: {N} principles checked.` Continue to the reviewer.
 
 ### Over-engineering check (optional)
 
-Before starting the reviewers, run a ponytail scan:
+Before starting the reviewer, run a ponytail scan:
 
 1. **If ponytail plugin is not installed:** print `ℹ ponytail not installed — over-engineering check skipped.` Continue (non-blocking).
 
@@ -67,60 +67,32 @@ Before starting the reviewers, run a ponytail scan:
    - Print findings to the user.
    - Count findings by tag: `delete:`, `stdlib:`, `native:`, `yagni:`, `shrink:`.
    - These findings are **advisory** — they do not block approval.
-   - Forward the findings to the reviewer with the app's context (Step "Round 1"), so it can weigh them with the spec in hand.
+   - Forward the findings to the reviewer (Step "Start the reviewer") so it can weigh them with the spec in hand; they go in `review-findings.md` under an `## Over-engineering` section.
 
 3. Whether skipped or run, record the outcome for the gate entry (see "If approved" section below).
 
-### Review with three contexts
+### Start the reviewer
 
-Delegating is **required** here, and this is the one place in j-flow where it is: the session that built the code cannot review it cold, and what makes a second reader useful is what that reader was not told. Start the reviewers as general-purpose subagents, and on a stronger model than the one that built the code when the runtime lets you choose one (the person who reviews should not be the model that wrote it).
+Delegating is **required** here: the session that built the code should not be the one that reviews it. Start one general-purpose subagent, and on a stronger model than the one that built the code when the runtime lets you choose one (a reviewer should not be the model that wrote the change). Give it `references/review/reviewer.md` plus what that brief lists: the specs, `tasks.json`, `review-guide.md` and `review/*.md`, `references/code-style.md`, `.specs/.conventions/review.md` (if it exists), `DESIGN.md` for UI or mobile, the ponytail findings, and the diff range `{base}..HEAD`, where `{base}` is `git merge-base HEAD develop` (or `main` when there is no `develop`). The template `templates/review-findings.md` is yours, not the reviewer's.
 
-**The diff range.** `{base}..HEAD`, where `{base}` is `git merge-base HEAD develop` (or `main` when there is no `develop`): everything the feature branch added.
+**Read-only backstop.** Before starting it, run `git status --porcelain --untracked-files=no` and keep the output; run it again when the reviewer answers. A reviewer returns text and edits nothing, so the two must match. If they differ, name the files and say the reviewer changed code before going on.
 
-**Read-only backstop.** Before round 1, run `git status --porcelain --untracked-files=no` and keep the output. Run it again after round 2. A reviewer returns text and edits nothing, so the two must match; if they differ, name the files, say a reviewer changed code, and do not go on to the verdict until the user has seen it.
+The reviewer returns findings as text. You write `review-findings.md` from them, following the template, in the `Critical` / `Major` / `Minor` sections, with its verdict.
 
-#### Round 1 — separately
-
-Start the three reviewers in the **same response**, so they run at the same time and cannot see each other. Each one gets `references/review/common.md`, its own brief, and the diff range, and **nothing else beyond what its brief lists**:
-
-| Reviewer | Brief | Context it receives | Does not receive | Runs code |
-|---|---|---|---|---|
-| `app` | `review/app.md` | specs, tasks, `code-style.md`, `.specs/.conventions/`, constitution and ponytail findings | — | no |
-| `behavior` | `review/behavior.md` | the ACs, `review-guide.md`, `review/*.md` | technical spec, tasks, conventions, `gate-context.md` | yes |
-| `cold` | `review/cold.md` | the diff and the repository | everything under `.specs/`, specs, tasks, any summary of what was built | no |
-
-Do not summarize what the feature does for any of them, and do not tell the cold one anything about the change: the independence is the reason there are three.
-
-#### Round 2 — discussion
-
-When all three have answered, send each reviewer the findings of the other two **without saying who wrote which**, together with `references/review/discussion.md`. Continue the same subagents so they keep what they read; if the runtime cannot, start them again with their own findings plus the others'. **One round only**: more rounds raise the cost without a stopping rule.
-
-#### Classify; do not arbitrate
-
-You built the code, so you do not decide who is right. Put each finding in one state, from what the reviewers said:
-
-- `confirmed` — nobody rebutted it, or another reviewer sustained it with evidence. Merge duplicates and list each origin.
-- `disputed` — a reviewer rebutted it with evidence and no one gave way.
-- `withdrawn` — its own reviewer withdrew it when shown the evidence.
-
-A finding a reviewer answered `no view` on is neither rebutted nor sustained by that reviewer; it counts only on the answers of the others. Add what round 2 turned up, marked with its origin.
-
-### Write findings file
-
-Always write `.specs/{slug}/review-findings.md`, following the template, regardless of verdict: each finding with its origin and state, `## Disputed` with both arguments, `## Withdrawn` with the reason. The verdict is `changes-requested` when any `confirmed` Critical exists **or any Critical is still `disputed`**: a disputed Critical blocks approval until the user decides it.
+**Round limit.** Read the round number from the `[REVIEW]` block already in `gate-context.md` (none means this is round 1) and write the next number into the new block. At round 3 with critical findings still open, stop and ask the user how to proceed before sending them back to `/j-flow-build --fix` again: three loops usually mean the spec or the plan needs reopening (`/j-flow-reopen`), not another patch.
 
 ### Show Findings
 
-Display `review-findings.md` to the user, and say how many findings each reviewer reported, how many were only theirs, and how many the discussion changed (withdrawn, new, disputed).
+Display `review-findings.md` to the user.
 
-For each finding under `## Disputed`, show both arguments and ask the user to decide: `keep` (it stands, with its severity) or `drop`. Write the decision on the finding's `**Decision:**` line and move it to its severity section or to `## Withdrawn`.
-
-Then ask:
+Ask:
 "Review complete. Are there any critical or major findings that need fixing?
 - Run /j-flow-build --fix to resolve findings, then re-run /j-flow-qa to validate — QA gate must be green again before approving
 - Reply 'approved' only after all critical/major findings are resolved AND /j-flow-qa is green"
 
-**Round limit.** Read the round number from the `[REVIEW]` block already in `gate-context.md` (none means this is round 1) and write the next number into the new block. At round 3 with critical findings still open, stop and ask the user how to proceed before sending them back to `/j-flow-build --fix` again: three loops usually mean the spec or the plan needs reopening (`/j-flow-reopen`), not another patch.
+### Write findings file
+
+Always write `.specs/{slug}/review-findings.md` regardless of verdict (if you have not already).
 
 ### If approved (no critical findings or all resolved):
 
@@ -135,7 +107,7 @@ Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md
 [REVIEW] approved {today's date}
   → constitution: ✓ {N} principles checked
   → ponytail: {✓ N findings | skipped — not installed}
-  → round {N}: {N} findings resolved, {N} disputed decided by the user, {N} withdrawn
+  → round {N}: {N} findings resolved
 ```
 
 Advance the **review** gate per `references/gate-core.md` §"Advancing a gate" — sets the meta.md fields and recomputes the `.specs/README.md` backlog symbol.
@@ -157,7 +129,7 @@ Enter 1 or 2:
 Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
 ```
 [REVIEW] changes-requested {today's date}
-  → round {N}: {N} critical findings ({N} disputed) — see review-findings.md
+  → round {N}: {N} critical findings — see review-findings.md
 ```
 
 Print the completion message, then use the Next-step dialogue from `references/gate-core.md` (next command: `/j-flow-build --fix`):

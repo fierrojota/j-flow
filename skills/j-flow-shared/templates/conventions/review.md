@@ -1,6 +1,6 @@
 # Review conventions
 
-> Note: This file is updated by `/j-flow-review` only, NOT by `/j-flow-finish`. Only the reviewer with the app's context reads it.
+> Note: This file is updated by `/j-flow-review` only, NOT by `/j-flow-finish`. The reviewer reads it.
 
 **Project:** {project name}
 **Initialized:** {date}

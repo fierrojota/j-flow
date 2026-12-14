@@ -74,10 +74,10 @@
   └─ [GATE: QA green]
 
 /j-flow-review
-  └─ Checks CONSTITUTION.md principles, then starts three reviewers in parallel, each with different context: app (specs, conventions) / behavior and security (ACs, runs the app) / cold (only the diff)
-  └─ Round 2: each reviewer sees the others' findings, unattributed, and confirms or rebuts them with evidence — one round
-  └─ Your session classifies (confirmed / disputed / withdrawn), it does not arbitrate; disputed findings are yours to decide, a disputed critical blocks approval
-  └─ Writes: .specs/{slug}/review-findings.md (each finding with its origin and state)
+  └─ Checks CONSTITUTION.md principles, then starts one reviewer (a general-purpose subagent, on a stronger model than the builder when the runtime allows) with the specs, tasks, conventions and the diff
+  └─ Audits: spec conformance, stack patterns, security, performance, speculative code. Returns text; your session writes the file and checks that no tracked code changed
+  └─ Writes: .specs/{slug}/review-findings.md
+  └─ At round 3 with criticals still open, asks before another build --fix
   └─ [GATE: REVIEW approved]
 
 /j-flow-finish
@@ -147,14 +147,14 @@ When `/j-flow-review` returns changes-requested:
 
 ## Who does what
 
-j-flow ships no custom agents. Build, QA and the technical spec run in your session, which reads the stack reference of each layer when that layer has tasks. The one place that delegates is review, and it does so because the point of it is that the reader was not told what the author knows.
+j-flow ships no custom agents. Build, QA and the technical spec run in your session, which reads the stack reference of each layer when that layer has tasks. The one place that delegates is review, because the session that built the code should not be the one that reviews it.
 
 | Phase | Runs in | Reads |
 |-------|---------|-------|
 | `/j-flow-spec technical` | your session | functional spec, `.specs/.conventions/architecture.md`, stack references of the touched layers |
 | `/j-flow-build` | your session | `references/stack/{api,web,mobile,cli,infra}.md` for the layer being built, its technical-spec section, its tasks |
 | `/j-flow-qa` | your session | `review-guide.md`, `.specs/.conventions/testing.md`; QA reports and does not fix |
-| `/j-flow-review` | three subagents, then one discussion round | `references/review/{app,behavior,cold}.md`, each with only the context its brief lists |
+| `/j-flow-review` | one subagent | `references/review/reviewer.md`, plus the specs, tasks, conventions and the diff |
 
 ## Feature File Reference
 
@@ -205,4 +205,4 @@ j-flow ships no custom agents. Build, QA and the technical spec run in your sess
 - Canonical-source index (which file owns what) → `skills/j-flow-shared/SKILL.md`
 
 Templates at `skills/j-flow-shared/templates/` — referenced by skills at runtime via `${CLAUDE_PLUGIN_ROOT}`.
-References at `skills/j-flow-shared/references/` — gate-core, gate-cascade, gate-symbols, spec-markers, layer-order, code-style, overrides, plus `stack/` (what each layer is built with) and `review/` (what each reviewer is told).
+References at `skills/j-flow-shared/references/` — gate-core, gate-cascade, gate-symbols, spec-markers, layer-order, code-style, overrides, plus `stack/` (what each layer is built with) and `review/` (what the reviewer is told).
