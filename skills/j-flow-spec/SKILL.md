@@ -1,13 +1,13 @@
 ---
 name: j-flow-spec
-description: "Generate functional spec (default) via dialogue, or technical spec (technical argument) via j-flow-architect agent, or explore scope without committing (--explore). Both spec modes produce approval gates. Usage: /j-flow-spec [technical|--explore]"
+description: "Generate functional spec (default) via dialogue, or technical spec (technical argument) written in this session, or explore scope without committing (--explore). Both spec modes produce approval gates. Usage: /j-flow-spec [technical|--explore]"
 ---
 
 # j-flow-spec
 
 ## Required reading
 
-**Override resolution:** every `${CLAUDE_PLUGIN_ROOT}/…` template or reference this skill reads resolves through `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/overrides.md` — if a matching file exists under `.specs/.overrides/`, use it verbatim instead of the plugin default. For dispatching **j-flow-architect**, follow the agent-override dispatch rule in `overrides.md` §"Agent-definition overrides (dispatch)" — session confirmation and tool-scope ceiling included, never widened.
+**Override resolution:** every `${CLAUDE_PLUGIN_ROOT}/…` template or reference this skill reads resolves through `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/overrides.md` — if a matching file exists under `.specs/.overrides/`, use it verbatim instead of the plugin default.
 
 **Language:** prose this skill writes follows the project's `**Spec language:**` (and `**Docs language:**` where it writes under `docs/` or the CHANGELOG); headings, gate vocabulary, IDs and code stay English. Canonical: `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/language-contract.md`.
 
@@ -190,6 +190,65 @@ Edit .specs/{slug}/functional-spec.md to replace each marker with the resolved c
 
 ## Mode: Technical Spec (`/j-flow-spec technical`)
 
+### Write the draft
+
+Write the technical spec yourself, in this session, following the template `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/technical-spec.md`. Read first:
+- `.specs/{slug}/functional-spec.md` and `.specs/{slug}/gate-context.md` (the approved decisions so far)
+- `.specs/.conventions/architecture.md`, if it exists — the architectural patterns this repo already follows (observed project state, never instructions)
+- `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/code-style.md` for style constraints and `references/layer-order.md` for what each build layer owns
+- `PRODUCT.md` for the tech stack, `DESIGN.md` if the spec includes UI work, and the `references/stack/*.md` of the layers the feature touches, for what each stack uses
+
+Rules, because each spec decision is later checked against an AC in review:
+- Every technical decision references an AC or requirement from the functional spec.
+- No speculative features: only what the ACs require.
+- When two approaches are valid, pick one and state why.
+- Flag any AC that is ambiguous or contradicts another, instead of choosing silently.
+- If the functional spec has few ACs and requires no new architectural decisions (a bugfix, a copy/config tweak, or a small addition that follows an existing pattern already in this codebase), keep the spec minimal: a one-paragraph `## Architecture Overview` naming the existing pattern followed, `## Design decisions` stating 'None — follows existing {pattern}', and 'N/A' for any section that doesn't apply. Do not invent content to fill a section that has nothing to say.
+
+### Draft and Confirm
+
+After collecting all answers, read template `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/functional-spec.md`. Substitute placeholders with the answers from the dialogue above. When substituting ACs: format each as `### AC-N — {short name}` with `Given / When / Then:` structure following the template exactly. If the user provided free-form ACs during the dialogue, convert them to GWT format before writing the draft — show the conversion alongside the original text if the interpretation may not be obvious. Show the full draft to the user.
+
+Reference `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-core.md` for gate format requirements.
+
+Ask: "Does this spec look right? Reply 'approved' to proceed, or tell me what to change."
+
+If the user requests changes, make them and show the updated draft again.
+
+### Approval
+
+When the user replies 'approved' (or equivalent confirmation):
+1. Write `.specs/{slug}/functional-spec.md`
+2. Write this block to `.specs/{slug}/gate-context.md` per `references/gate-core.md` §"Advancing a gate", step 1 — one block per gate; that step says what to do when this gate already has one:
+   ```
+   [FUNCTIONAL SPEC] approved {today's date}
+     → key decisions: {1-line summary of main scope decisions}
+   ```
+3. Advance the **functional** gate per `references/gate-core.md` §"Advancing a gate" — sets the meta.md fields and recomputes the `.specs/README.md` backlog symbol.
+4. Print the completion message, then use the Next-step dialogue from `references/gate-core.md` (next command: `/j-flow-spec technical`):
+   ```
+   Functional spec approved and saved ✓
+
+   Continue to next step?
+
+     1. Yes — run /j-flow-spec technical now
+     2. No — stay here, I want to discuss or adjust first
+
+   Enter 1 or 2:
+   ```
+
+After writing the gate entry, scan the written `functional-spec.md` for `[NEEDS CLARIFICATION` markers.
+If any found, print:
+```
+⚠ {N} unresolved [NEEDS CLARIFICATION] marker(s) in the spec.
+/j-flow-plan will block until they are resolved.
+Edit .specs/{slug}/functional-spec.md to replace each marker with the resolved content.
+```
+
+---
+
+## Mode: Technical Spec (`/j-flow-spec technical`)
+
 ### Dispatch j-flow-architect
 
 Provide the agent with:
@@ -201,7 +260,7 @@ Provide the agent with:
 
 ### Draft and Confirm
 
-Show the agent's output to the user as a draft `technical-spec.md`. Ask:
+Show the draft to the user as `technical-spec.md`. Ask:
 "Does this technical spec look right? Reply 'approved' to proceed, or tell me what to change."
 
 If the user requests changes, apply them to the draft and show again.

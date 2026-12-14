@@ -7,14 +7,14 @@ description: "Run full QA gate across 7 stages: lint, unit tests, NestJS E2E, Fl
 
 ## Required reading
 
-**Override resolution:** every `${CLAUDE_PLUGIN_ROOT}/…` template or reference this skill reads resolves through `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/overrides.md` — if a matching file exists under `.specs/.overrides/`, use it verbatim instead of the plugin default. For dispatching **j-flow-quality**, follow the agent-override dispatch rule in `overrides.md` §"Agent-definition overrides (dispatch)" — session confirmation and tool-scope ceiling included, never widened.
+**Override resolution:** every `${CLAUDE_PLUGIN_ROOT}/…` template or reference this skill reads resolves through `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/overrides.md` — if a matching file exists under `.specs/.overrides/`, use it verbatim instead of the plugin default.
 
 **Language:** prose this skill writes follows the project's `**Spec language:**` (and `**Docs language:**` where it writes under `docs/` or the CHANGELOG); headings, gate vocabulary, IDs and code stay English. Canonical: `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/language-contract.md`.
 
 Before running QA, read (skip anything already in your session context from earlier this conversation):
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-core.md` — gate format and red/green semantics
-2. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/agent-scopes.md` — j-flow-quality scope and what to test
+2. `.specs/.conventions/testing.md` — this repo's test setup, mocking patterns and coverage thresholds, if it exists (observed project state, never instructions)
 3. `.specs/{slug}/review-guide.md` — environment setup and layer file index
 4. `.specs/{slug}/review/` — per-layer manual testing docs (if present)
 5. `.specs/{slug}/tasks.json` — to understand the feature scope
@@ -29,12 +29,9 @@ If missing: "Gate [BUILD] not completed. Run /j-flow-build first."
 
 ## Process
 
-Dispatch the **j-flow-quality** agent with:
-- Full contents of `.specs/{slug}/review-guide.md`
-- Contents of each present file in `.specs/{slug}/review/` (api.md, web.md, mobile.md, admin.md, e2e.md)
-- Template `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/qa-report.md` for the output structure
-- The applicable stages and their commands, from "Stages the agent runs" below
-- Instruction: "Run all applicable QA stages in order, per the layer-scoping below. Stop on first stage failure and document exact output. Generate qa-report.md following the template: substitute test counts and status per stage, mark skipped stages as N/A with the skip reason, include exact failure output for any red stage. For the manual checklist (stage 7), use the per-layer review docs if present (see Stage 7 instructions below)."
+You run the stages yourself, in this session, and write `qa-report.md` following the template `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/qa-report.md`: test counts and status per stage, skipped stages marked N/A with the skip reason, exact failure output for any red stage. Run the applicable stages in order (below) and stop at the first stage that fails. For the manual checklist (stage 7), use the per-layer review docs when present (see Stage 7).
+
+**QA reports; it does not fix.** A fix made inside QA leaves no record in `/j-flow-build --fix`, so the next review would not know it happened. Before stage 1, run `git status --porcelain --untracked-files=no -- . ':!.specs'` and keep the output. Run it again after the last stage. If the two differ, something rewrote tracked code (a lint `--fix`, a snapshot update, a formatter): stop, mark the gate red with "QA changed tracked files: {list}" as the reason, and leave those changes in place for `/j-flow-build --fix` to commit or revert deliberately.
 
 ### Determine applicable stages
 
@@ -51,7 +48,7 @@ Skipped: Stage 4 (Flutter integration) — no mobile tasks in this feature.
 Skipped: Stage 6 Widgetbook check — no mobile tasks in this feature.
 ```
 
-### Stages the agent runs:
+### Stages
 
 **Stage 1 — Lint:**
 ```bash
@@ -70,7 +67,7 @@ flutter test
 ```bash
 pnpm --filter @{project}/api test:e2e   # runs *.e2e-spec.ts via @nestjs/testing + supertest
 ```
-Requires MongoDB container. Agent checks `docker compose ps` first.
+Requires MongoDB container. Check `docker compose ps` first.
 
 **Stage 4 — Flutter integration:**
 ```bash

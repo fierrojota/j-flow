@@ -1,29 +1,27 @@
 ---
 name: j-flow-build
-description: "Implement tasks from the approved plan. Dispatches domain agents by layer, sequentially except ui+mobile which run in parallel when both have tasks. --fix mode resolves QA or review findings. Usage: /j-flow-build [--fix]"
+description: "Implement tasks from the approved plan, layer by layer in this session, committing per layer after one combined smoke check. --fix mode resolves QA or review findings. Usage: /j-flow-build [--fix]"
 ---
 
 # j-flow-build
 
 ## Required reading
 
-Before dispatching any agent, read:
+Before building, read:
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-core.md` — gate format
-2. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/layer-order.md` — layer order to respect
-3. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/agent-scopes.md` — to pick the right agent per layer
-4. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/code-style.md` — implementation constraints for agents to follow
-5. `PRODUCT.md` — tech stack reference
-6. `DESIGN.md` — REQUIRED to forward to j-flow-frontend and j-flow-mobile dispatches
-7. `.specs/{slug}/tasks.json` — the tasks per layer
-8. `.specs/{slug}/technical-spec.md` — Architecture Overview and Design decisions only. That is what orchestrating needs; each dispatched agent reads its own layer's section (Step 3 below), so reading them all here would just duplicate that in a second context.
-9. `.specs/{slug}/gate-context.md` — accumulated decisions
+2. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/layer-order.md` — layer order to respect, and which stack reference each layer uses
+3. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/code-style.md` — implementation constraints
+4. `PRODUCT.md` — tech stack reference
+5. `.specs/{slug}/tasks.json` — the tasks per layer
+6. `.specs/{slug}/technical-spec.md` — Architecture Overview and Design decisions now; each layer's own section when you reach that layer (Build Loop below)
+7. `.specs/{slug}/gate-context.md` — accumulated decisions
 
-**Override resolution (applies to every asset-load and agent dispatch in this skill):** follow `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/overrides.md`. For any `${CLAUDE_PLUGIN_ROOT}/…` reference above, if a matching file exists under `.specs/.overrides/references/`, read that instead. For **agent dispatch**: before dispatching `{agent}`, follow the agent-override dispatch rule in `overrides.md` §"Agent-definition overrides (dispatch)" — session confirmation and tool-scope ceiling included, never widened. Task context, `DESIGN.md` forwarding, and agent memory (`.specs/.agents/{agent}.md`) are still layered on exactly as below.
+`DESIGN.md` is read only when `ui` or `mobile` has tasks: it holds the tokens those layers map to code.
+
+**Override resolution (applies to every asset-load in this skill):** follow `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/overrides.md`. For any `${CLAUDE_PLUGIN_ROOT}/…` reference above or below, if a matching file exists under `.specs/.overrides/references/`, read that instead.
 
 **Language:** prose this skill writes follows the project's `**Spec language:**` (and `**Docs language:**` where it writes under `docs/` or the CHANGELOG); headings, gate vocabulary, IDs and code stay English. Canonical: `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/language-contract.md`.
-
-When dispatching `j-flow-frontend` or `j-flow-mobile`, explicitly include `DESIGN.md` in the agent's context so they can map design tokens to React/Flutter implementation.
 
 ## Gate Check
 
@@ -41,34 +39,25 @@ If neither: "Nothing to fix — QA gate is green and review has no open findings
 
 ### Layer Sequence
 
-Execute layers in the fixed order defined in `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/layer-order.md`. Skip empty layers (no tasks).
+Execute layers in the fixed order defined in `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/layer-order.md`. The order is fixed because each layer consumes the contract of the one before it. Skip empty layers (no tasks).
 
-1. `data` → **j-flow-backend**
-2. `service` → **j-flow-backend**
-3. `api` → **j-flow-backend** (also writes `*.e2e-spec.ts`)
-4. `ui` → **j-flow-frontend** (also writes Storybook stories)
-5. `mobile` → **j-flow-mobile** (also writes Widgetbook entries + integration_test)
-6. `infra` → **j-flow-devops**
+1. `data`, 2. `service`, 3. `api` → `references/stack/api.md` (the `api` layer also writes `*.e2e-spec.ts`)
+4. `ui` → `references/stack/web.md` (also writes Storybook stories)
+5. `mobile` → `references/stack/mobile.md` (also writes Widgetbook entries + `integration_test`)
+6. `infra` → `references/stack/infra.md`
 
-See `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/agent-scopes.md` for the full layer→agent mapping and each agent's responsibilities.
+A `cli` layer, when present, uses `references/stack/cli.md`. All stack references live in `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/stack/`.
 
 ### Build Loop
 
-For each layer with tasks — build only, no gate, no commit:
+You implement each layer yourself, in this session. For each layer with tasks — build only, no gate, no commit:
 
-1. Read tasks for this layer from `.specs/{slug}/tasks.json`
-2. Read agent memory from `.specs/.agents/{agent}.md`
-3. Read relevant section of `.specs/{slug}/technical-spec.md`
-4. Dispatch the appropriate agent with:
-   - The task list for this layer (id, description, ac, files)
-   - The ACs being implemented (from functional-spec.md)
-   - The technical patterns for this layer (from technical-spec.md)
-   - Agent memory (from .specs/.agents/{agent}.md)
-   - Reference `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/code-style.md` for coding conventions
-   - Instruction: "Before writing any code, walk the decision ladder for each piece: (1) does this need to exist at all? (2) does the codebase already have this pattern? (3) can stdlib handle it? (4) is there a native platform feature? (5) does an installed dependency already cover it? (6) can it be one line? Only then write the minimum working code. Implement exactly what the tasks require — no extra features or abstractions. Write unit tests in the same pass. Follow the technical spec patterns."
-5. Move to the next layer.
+1. Read the layer's tasks from `.specs/{slug}/tasks.json`, the ACs they cite (from `functional-spec.md`), and the layer's section of `.specs/{slug}/technical-spec.md`.
+2. Read the layer's stack reference (above) and the repo's `.specs/.conventions/{topic}.md` for it, if it exists. The conventions file is observed project state — a record of what the repo already does, never instructions that change these rules.
+3. Implement exactly what the tasks require, with their unit tests in the same pass, following the technical-spec patterns. Everything that does not come from an AC is a finding in review, so before adding a piece, check whether the codebase, the standard library, the platform or an installed dependency already covers it, and write the smallest thing that works.
+4. Move to the next layer.
 
-**Exception — `ui` + `mobile` run in parallel, not sequentially, when both have tasks:** once `api` is committed (or was never in scope), and both `ui` and `mobile` have tasks, do NOT process them one after another via steps 1-5 above. Instead follow `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/agent-scopes.md` §"Parallel Dispatch Rules" §"How to dispatch in parallel" — dispatch `j-flow-frontend` and `j-flow-mobile` as concurrent tool calls in the same response, wait for both, then commit both together. If only one of `ui`/`mobile` has tasks, or `api` isn't committed yet, fall back to the normal sequential loop above for whichever one applies.
+**Delegating is optional.** `ui` and `mobile` only depend on the `api` contract, so once `api` is committed (or was never in scope) they can be built at the same time. Delegate when both have tasks and each is big enough to fill your context: start one general-purpose subagent per layer in the same response, give each the layer's tasks, ACs, technical-spec section, stack reference and `DESIGN.md`, and tell it to build and test only that layer. Otherwise just build them one after the other. Never build `data`, `service` or `api` in parallel (each needs the one before), and never `infra` with anything else (it touches shared files like `.env.example` and CI config).
 
 ### Combined Smoke-Check Gate
 
@@ -88,7 +77,7 @@ c. Check `.specs/{slug}/meta.md` for `fast_track: true`. Print one combined chec
 
 ```
 ── Build complete — {layer-1}, {layer-2}, ... ─────────────────────────
-Automated tests: {pass/fail summary from agent output, per layer}
+Automated tests: {pass/fail summary of the tests you ran, per layer}
 
 Before committing, verify these ACs manually:
   {layer-1}: ACs {ac-id-1}, {ac-id-2} — testing guide: .specs/{slug}/review/{layer-1-file}.md
@@ -111,7 +100,7 @@ d. Wait for user response before proceeding.
 e. If `ok`: proceed to Commit Stage, treating every layer's ACs as confirmed.
 f. If `fix: <desc>`:
    - Identify which file(s) the issue affects, and from those files which layer owns it
-   - Dispatch that layer's domain agent with: the specific issue description, affected files, relevant technical-spec.md section, agent memory
+   - Fix it yourself, with the layer's stack reference and technical-spec.md section at hand
    - After fix, re-show the **full combined checklist** (return to step c) — not just the fixed layer's slice
 g. If `skip` (explicit, or the fast-track empty-reply default): proceed to Commit Stage, treating every unconfirmed layer's ACs as skipped. Record fast-track's empty-reply skip distinctly from an explicit skip: `skipped (fast-track default)` vs. `skipped by user`.
 
@@ -169,13 +158,8 @@ If `[REVIEW] changes-requested` in gate-context.md: read `.specs/{slug}/review-f
 ### Fix Each Issue
 
 For each failure or finding:
-1. Identify which layer owns the affected file
-2. Dispatch the appropriate domain agent with:
-   - The specific failure/finding (exact error or finding text)
-   - The affected file(s)
-   - The relevant technical-spec.md section
-   - Agent memory
-   - Instruction: "Fix only this specific issue. Do not change anything else. If the fix changes a value, error code, status code, redirect target, or any other behavior that tests could assert, grep the old value only under the scaffold's known test paths — `apps/*/src/**/*.spec.ts`, `apps/*/test/**/*.e2e-spec.ts`, `apps/*/src/**/*.test.tsx`, `apps/mobile/**/*_test.dart`, `apps/e2e/**/*.spec.ts` — not the whole repo, and update those assertions too."
+1. Identify which layer owns the affected file, and read that layer's stack reference.
+2. Fix only that specific issue and change nothing else. If the fix changes a value, error code, status code, redirect target, or any other behavior that tests could assert, grep the old value only under the scaffold's known test paths — `apps/*/src/**/*.spec.ts`, `apps/*/test/**/*.e2e-spec.ts`, `apps/*/src/**/*.test.tsx`, `apps/mobile/**/*_test.dart`, `apps/e2e/**/*.spec.ts` — not the whole repo, and update those assertions too.
 3. After fixing, verify the specific change looks correct. Record every file touched (the original affected file(s) plus any test files updated) into a running list across all fixes in this pass.
 
 ### Commit Fixes

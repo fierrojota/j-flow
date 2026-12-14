@@ -16,13 +16,12 @@ Before generating the task plan, read (skip anything already in your session con
 1. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/gate-core.md` — gate format
 2. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/spec-markers.md` — clarification markers, AC format
 3. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/layer-order.md` — layer definitions and execution order
-4. `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/agent-scopes.md` — to know which agent owns which layer
-5. `PRODUCT.md` — tech stack reference
-6. `DESIGN.md` — required when planning ui or mobile tasks
-7. `.specs/{slug}/functional-spec.md` — extract every AC
-8. `.specs/{slug}/technical-spec.md` — implementation patterns to plan against
-9. `.specs/{slug}/gate-context.md` — accumulated decisions
-10. Templates: `templates/tasks.json`, `templates/review-guide.md`, `templates/review-api.md`, `templates/review-api-graphql.md`, `templates/review-web.md`, `templates/review-mobile.md`, `templates/review-e2e.md`
+4. `PRODUCT.md` — tech stack reference
+5. `DESIGN.md` — required when planning ui or mobile tasks
+6. `.specs/{slug}/functional-spec.md` — extract every AC
+7. `.specs/{slug}/technical-spec.md` — implementation patterns to plan against
+8. `.specs/{slug}/gate-context.md` — accumulated decisions
+9. Templates: `templates/tasks.json`, `templates/review-guide.md`, `templates/review-api.md`, `templates/review-api-graphql.md`, `templates/review-web.md`, `templates/review-mobile.md`, `templates/review-e2e.md`
 
 ## Gate Check
 
@@ -79,7 +78,7 @@ One AC can map to multiple layers (e.g. a create-user feature touches data + ser
 
 Read template `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/templates/tasks.json`. Use it as the structural baseline. Populate `layers`, `ac_coverage`, and `uncovered_acs` from the actual feature (slug, today's date, tasks per layer, AC mapping).
 
-Reference `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/layer-order.md` for the correct layer sequence and which agent handles each layer.
+Reference `${CLAUDE_PLUGIN_ROOT}/skills/j-flow-shared/references/layer-order.md` for the correct layer sequence and what each layer owns.
 
 **Coverage validation:** If `uncovered_acs` is not empty, stop:
 "Warning: the following ACs have no tasks assigned: {list}. Add tasks before proceeding."
