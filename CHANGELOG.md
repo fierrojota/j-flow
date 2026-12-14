@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.2] - 2026-12-13
+
 ### Fixed
 - **`/j-flow-reopen` threw away the blocks it removed.** The gate reference and the `gate-log.md` template promise that reopening discards gate state, not the record that it existed, but the skill only truncated `gate-context.md`. It now appends every removed block to `gate-log.md`, keeps the gate you reopen at (the cascade table and the skill description said the opposite of each other), and sets `current_phase` to the first cleared gate, so it matches the command it offers next. A static guard now fails if the skill stops naming `gate-log.md`.
 - **Eight skill steps still said "Append to `gate-context.md`"** while the gate reference says there is exactly one block per gate. Following the literal text on a re-approval left two blocks for the same gate. Every gate write now points at the advance procedure. The `quality` and `reviewer` agents no longer write the `[QA]` and `[REVIEW]` blocks themselves (the skill does, and `reviewer` used a different format).
