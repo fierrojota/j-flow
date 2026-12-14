@@ -9,6 +9,11 @@
 
 > A spec-driven development lab for proofs of concept: a gate-based workflow for Claude Code on MongoDB + NestJS + React + Flutter.
 
+<p align="center">
+  <img src="docs/demo.gif" alt="j-flow running build, QA and review on a small feature; the review asks for changes" width="800">
+</p>
+<p align="center"><sub>Build, QA and review of a small feature, replayed from a real run (v3.0.0): condensed excerpts, not a live recording. It stops at the review's "changes requested" on purpose.</sub></p>
+
 ## What this is (and isn't)
 
 j-flow is my lab for spec-driven development. It's where I test how far blocking gates, living specs and a review done by a reader who did not write the code can push an AI coding assistant on a full-stack proof of concept. It's public, it works and it's opinionated, but it's an experiment. It isn't a framework I'd ask you to bet a production codebase on.
